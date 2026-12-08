@@ -1,0 +1,25 @@
+<%# Shared <head> contents for the admin and dialog (login) layouts. %>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<%= csrf_meta_tags %>
+
+<%# Apply the saved theme before first paint, so dark mode doesn't flash white. %>
+<script>
+  (function () {
+    var saved = localStorage.getItem("admin-theme");
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
+  })();
+</script>
+
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<link href="<%= RhombusCore::AdminAssets::BOOTSTRAP_CSS %>" rel="stylesheet">
+<link href="<%= RhombusCore::AdminAssets::FONT_AWESOME_CSS %>" rel="stylesheet">
+<link href="<%= RhombusCore::AdminAssets::FONT_AWESOME_V4_SHIMS %>" rel="stylesheet">
+<link href="<%= admin_asset_url "css/admin.css" %>" rel="stylesheet">
+
+<%# Not deferred: legacy/compat.js relies on Bootstrap registering its jQuery plugins first. %>
+<script src="<%= RhombusCore::AdminAssets::BOOTSTRAP_JS %>"></script>
+<%= admin_importmap_tag %>
+<%= admin_javascript_tag %>

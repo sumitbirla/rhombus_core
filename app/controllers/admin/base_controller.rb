@@ -5,6 +5,7 @@ class Admin::BaseController < ActionController::Base
   include Pundit::Authorization
   protect_from_forgery
   layout 'admin/layouts/admin'
+  helper RhombusCore::AdminHelper
 
   before_action :require_login
   before_action :set_page_size

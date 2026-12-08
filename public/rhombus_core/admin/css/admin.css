@@ -1,0 +1,422 @@
+/*
+ * Admin backend theme, on top of Bootstrap 5.3.
+ * Light and dark come from Bootstrap's data-bs-theme; everything here uses its
+ * CSS variables so both work.
+ */
+
+:root,
+[data-bs-theme="light"] {
+  --admin-topbar-height: 3.5rem;
+  --admin-sidebar-width: 15.5rem;
+  --admin-body-bg: #f4f6f9;
+  --admin-surface: #ffffff;
+  --admin-sidebar-bg: #ffffff;
+  --admin-sidebar-color: #4b5563;
+  --admin-sidebar-hover-bg: #f1f3f7;
+  --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.1);
+  --admin-sidebar-active-color: var(--bs-primary);
+  --admin-highlight-row: #fff1f1;
+  --bs-body-font-size: 0.875rem;
+}
+
+[data-bs-theme="dark"] {
+  --admin-body-bg: #12151a;
+  --admin-surface: #1b1f26;
+  --admin-sidebar-bg: #171a20;
+  --admin-sidebar-color: #aeb4be;
+  --admin-sidebar-hover-bg: #222731;
+  --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.2);
+  --admin-sidebar-active-color: #8bb9fe;
+  --admin-highlight-row: #3a2326;
+  --bs-body-bg: #12151a;
+}
+
+body.admin,
+body.admin-dialog {
+  background-color: var(--admin-body-bg);
+  font-size: var(--bs-body-font-size);
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: var(--admin-topbar-height);
+  background-color: var(--admin-surface);
+}
+
+.admin-brand {
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-env {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-topbar-toggle {
+  color: var(--bs-body-color);
+  font-size: 1.1rem;
+}
+
+.admin-topbar .nav-link {
+  color: var(--bs-secondary-color);
+}
+
+.admin-topbar .nav-link:hover,
+.admin-topbar .nav-link:focus {
+  color: var(--bs-body-color);
+}
+
+#domain-selector {
+  min-width: 7.5rem;
+  max-width: 14rem;
+}
+
+.admin-search {
+  position: relative;
+  align-items: center;
+  flex: 0 1 22rem;
+}
+
+.admin-search > i {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+}
+
+.admin-search .form-control {
+  padding-left: 2.1rem;
+  background-color: var(--bs-tertiary-bg);
+  border-color: transparent;
+}
+
+.admin-search .form-control:focus {
+  background-color: var(--bs-body-bg);
+  border-color: var(--bs-primary-border-subtle);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+.admin-shell {
+  display: flex;
+  min-height: calc(100vh - var(--admin-topbar-height));
+}
+
+.admin-main {
+  flex: 1 1 auto;
+  min-width: 0; /* let wide tables scroll instead of stretching the page */
+  padding: 1.25rem 1.5rem 2.5rem;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.admin-sidebar {
+  flex: 0 0 var(--admin-sidebar-width);
+  width: var(--admin-sidebar-width);
+  position: sticky;
+  top: var(--admin-topbar-height);
+  height: calc(100vh - var(--admin-topbar-height));
+  overflow-y: auto;
+  background-color: var(--admin-sidebar-bg);
+  border-right: 1px solid var(--bs-border-color);
+  padding: 0.75rem 0;
+}
+
+#side-menu {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 0 0.5rem;
+  margin: 0;
+  list-style: none;
+}
+
+#side-menu > li > a,
+#side-menu .nav-second-level > li > a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--bs-border-radius);
+  color: var(--admin-sidebar-color);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+#side-menu > li > a {
+  font-weight: 500;
+}
+
+#side-menu > li > a > i:first-child,
+#side-menu > li > a > .glyphicon:first-child {
+  width: 1.25rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+#side-menu a:hover {
+  background-color: var(--admin-sidebar-hover-bg);
+  color: var(--bs-body-color);
+}
+
+#side-menu a.current {
+  background-color: var(--admin-sidebar-active-bg);
+  color: var(--admin-sidebar-active-color);
+  font-weight: 600;
+}
+
+/* Section chevron. The old markup's <span class="fa arrow"> is replaced by ::after. */
+#side-menu > li > a .arrow {
+  display: none;
+}
+
+#side-menu > li > a[aria-expanded]::after {
+  content: "\f054"; /* chevron-right */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  margin-left: auto;
+  transition: transform 0.15s ease;
+  opacity: 0.6;
+}
+
+#side-menu > li.open > a[aria-expanded]::after {
+  transform: rotate(90deg);
+}
+
+#side-menu .nav-second-level {
+  display: none;
+  flex-direction: column;
+  list-style: none;
+  margin: 0.15rem 0 0.4rem;
+  padding: 0 0 0 1.85rem;
+}
+
+#side-menu > li.open > .nav-second-level {
+  display: flex;
+}
+
+#side-menu .nav-second-level > li > a {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Below lg the sidebar slides in over the page. */
+.admin-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .admin-sidebar {
+    position: fixed;
+    left: 0;
+    z-index: 1040;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--bs-box-shadow);
+  }
+
+  .sidebar-open .admin-sidebar {
+    transform: none;
+  }
+
+  .sidebar-open .admin-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--admin-topbar-height) 0 0 0;
+    z-index: 1035;
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  .admin-main {
+    padding: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------ breadcrumbs */
+
+.admin-main .breadcrumb {
+  font-size: 0.8125rem;
+  margin-bottom: 1rem;
+}
+
+/* Views render plain <li>; style them like .breadcrumb-item. */
+.admin-main .breadcrumb > li + li {
+  padding-left: var(--bs-breadcrumb-item-padding-x);
+}
+
+.admin-main .breadcrumb > li + li::before {
+  float: left;
+  padding-right: var(--bs-breadcrumb-item-padding-x);
+  color: var(--bs-breadcrumb-divider-color);
+  content: var(--bs-breadcrumb-divider, "/");
+}
+
+.admin-main .breadcrumb > li.active {
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .breadcrumb a {
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------- page content */
+
+.admin-main h1,
+.admin-main h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.admin-main h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.admin-main > hr:first-of-type {
+  opacity: 0.1;
+}
+
+.card {
+  --bs-card-bg: var(--admin-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.table {
+  --bs-table-bg: var(--admin-surface);
+  font-size: var(--bs-body-font-size);
+}
+
+.table > thead th {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.table > thead th a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Selected rows in lists with .multiselect check boxes. */
+.table > tbody > tr.highlight > * {
+  --bs-table-bg-state: var(--admin-highlight-row);
+}
+
+/* Sortable column headers (sortable helper adds .current.asc / .current.desc). */
+th .current::after {
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.7em;
+  margin-left: 0.35em;
+}
+
+th .current.asc::after { content: "\f0de"; }
+th .current.desc::after { content: "\f0dd"; }
+
+.pagination {
+  margin: 0;
+}
+
+label.required::after,
+.col-form-label.required::after {
+  content: " *";
+  color: var(--bs-danger);
+}
+
+/* ------------------------------------------- app classes used in the views */
+
+.light { color: var(--bs-secondary-color); }
+.ralign { text-align: right; }
+.calign { text-align: center; }
+.numeric { width: 100px; }
+.short { width: 10%; }
+.icon-success { color: var(--bs-success); }
+.icon-danger { color: var(--bs-danger); }
+.table-summary { color: var(--bs-secondary-color); }
+
+table.summary > tbody > tr > td:nth-child(1) {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: right;
+  padding-right: 12px;
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-tertiary-bg);
+  white-space: nowrap;
+}
+
+table.items td.dark-border { border-top: 1px solid var(--bs-emphasis-color); }
+form.categories ul { list-style-type: none; }
+form.categories li { margin: 5px; }
+#waveform { border: 1px solid var(--bs-border-color); margin-bottom: 8px; height: 128px; }
+
+.order-item-thumbnail {
+  display: inline-block;
+  width: 50px;
+  height: 50px;
+  text-align: center;
+  margin-right: 8px;
+}
+
+.date-field { max-width: 11rem; }
+.datetime-field { max-width: 14rem; }
+
+/* ------------------------------------------------------------ login page */
+
+.admin-dialog-main {
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 12vh 1rem 2rem;
+}
+
+.admin-dialog-brand {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+}
+
+.admin-divider::before,
+.admin-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .admin-topbar,
+  .admin-sidebar,
+  .admin-backdrop,
+  .breadcrumb,
+  table .actions,
+  .pagination,
+  .btn,
+  button {
+    display: none !important;
+  }
+
+  body.admin { background: #fff; }
+  .admin-main { padding: 0; }
+  .col-md-4, .col-md-6 { width: 50%; }
+}

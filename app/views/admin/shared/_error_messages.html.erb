@@ -1,52 +1,34 @@
+<%
+  # Validation errors for `object` (form views), or, when object is nil (the
+  # layouts), the flash messages and ?notice=. Only the layout shows the flash,
+  # so it no longer appears twice on form pages.
+  # flash keys -> [Bootstrap alert colour, Font Awesome icon]
+  styles = {
+    error:   ['danger',  'fa-circle-exclamation'],
+    warning: ['warning', 'fa-triangle-exclamation'],
+    notice:  ['info',    'fa-circle-info'],
+    info:    ['info',    'fa-circle-info'],
+    success: ['success', 'fa-circle-check']
+  }
+  alerts = object.nil? ? styles.filter_map { |key, (color, icon)| [flash[key], color, icon] if flash[key].present? } : []
+  alerts << [params[:notice], 'info', 'fa-circle-info'] if object.nil? && params[:notice].present?
+%>
+
 <% if object && object.errors.any? %>
-  <div class="bs-callout bs-callout-danger">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <ul>
+  <div class="alert alert-danger alert-dismissible" role="alert">
+    <ul class="mb-0 ps-3">
       <% object.errors.full_messages.each do |msg| %>
         <li><%= msg %></li>
       <% end %>
     </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 <% end %>
 
-<% unless flash[:notice].nil? %>
-  <div class="bs-callout bs-callout-warning">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-info-circle"></i> &nbsp; <%= flash[:notice] %>
-  </div>
-<% end %>
-
-<% unless flash[:info].nil? %>
-  <div class="bs-callout bs-callout-info">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-info-circle"></i> &nbsp; <%= flash[:info] %>
-  </div>
-<% end %>
-
-<% unless flash[:warning].nil? %>
-  <div class="bs-callout bs-callout-info">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-info-circle"></i> &nbsp; <%= flash[:warning] %>
-  </div>
-<% end %>
-
-<% unless flash[:error].nil? %>
-  <div class="bs-callout bs-callout-danger">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-exclamation"></i> &nbsp; <%= flash[:error] %>
-  </div>
-<% end %>
-
-<% unless flash[:success].nil? %>
-  <div class="bs-callout bs-callout-warning">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-check"></i> &nbsp; <%= flash[:success] %>
-  </div>
-<% end %>
-
-<% unless params[:notice].nil? %>
-  <div class="bs-callout bs-callout-info">
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-    <i class="fa fa-check"></i> &nbsp; <%= params[:notice] %>
+<% alerts.each do |message, color, icon| %>
+  <div class="alert alert-<%= color %> alert-dismissible d-flex align-items-start gap-2" role="alert">
+    <i class="fa-solid <%= icon %> mt-1"></i>
+    <div><%= message %></div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
   </div>
 <% end %>

@@ -9,5 +9,9 @@ require 'will_paginate'
 require 'bootstrap-will_paginate'
 require 'csv'
 
+require 'rhombus_core/admin_assets'
+require 'rhombus_core/admin_form_builder'
+require 'rhombus_core/admin_helper'
+
 module RhombusCore
 end
