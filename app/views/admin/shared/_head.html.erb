@@ -19,7 +19,7 @@
 <link href="<%= RhombusCore::AdminAssets::FONT_AWESOME_V4_SHIMS %>" rel="stylesheet">
 <link href="<%= admin_asset_url "css/admin.css" %>" rel="stylesheet">
 
-<%# Not deferred: legacy/compat.js relies on Bootstrap registering its jQuery plugins first. %>
+<%# Loaded before the modules below, which use window.bootstrap (modals, dropdowns). %>
 <script src="<%= RhombusCore::AdminAssets::BOOTSTRAP_JS %>"></script>
 <%= admin_importmap_tag %>
 <%= admin_javascript_tag %>
