@@ -24,7 +24,7 @@
 
     <form action="/admin/search" class="admin-search d-none d-md-flex" role="search">
       <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="search" name="q" id="master-search" class="form-control" placeholder="Search…" value="<%= params[:q] if controller_name == 'search' %>" autofocus>
+      <input type="search" name="q" id="master-search" class="form-control" placeholder="Search…" value="<%= controller_name == 'search' ? params[:q] : yield(:search_prefix) %>" autofocus>
     </form>
 
     <ul class="navbar-nav ms-auto align-items-center gap-1">

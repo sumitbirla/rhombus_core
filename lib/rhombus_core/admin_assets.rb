@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.08.4"
+    VERSION = "2026.12.08.5"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -70,6 +70,8 @@ module RhombusCore
     pin "admin/enhance/responsive_tables", "js/enhance/responsive_tables.js"
     pin "admin/enhance/lightbox", "js/enhance/lightbox.js"
     pin "admin/enhance/ckfinder", "js/enhance/ckfinder.js"
+    pin "admin/enhance/sortable_tables", "js/enhance/sortable_tables.js"
+    pin "admin/enhance/sparklines", "js/enhance/sparklines.js"
     pin "trix", TRIX
 
     register_controller "sidebar", "js/controllers/sidebar_controller.js"
@@ -77,5 +79,6 @@ module RhombusCore
     register_controller "print-dialog", "js/controllers/print_dialog_controller.js"
     register_controller "passkey-login", "js/controllers/passkey_login_controller.js"
     register_controller "rich-text", "js/controllers/rich_text_controller.js"
+    register_controller "sales-chart", "js/controllers/sales_chart_controller.js"
   end
 end

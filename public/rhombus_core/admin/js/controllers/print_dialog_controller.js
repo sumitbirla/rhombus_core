@@ -52,6 +52,15 @@ export default class extends Controller {
   runSelectedAction() {
     const select = document.getElementById("selAction")
     const option = select.selectedOptions[0]
+    // The "- - Select Action - -" placeholder has no value of its own.
+    if (!option || !option.hasAttribute("value") || option.value === "") return
+
+    // method="get": a plain link to another page; the checked rows don't go with it.
+    if ((option.getAttribute("method") || "").toLowerCase() === "get") {
+      window.location.assign(option.value)
+      return
+    }
+
     this.reset(option.getAttribute("print-format"))
 
     if (option.getAttribute("print-dialog") === "true") {

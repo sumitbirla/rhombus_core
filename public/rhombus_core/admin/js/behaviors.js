@@ -5,8 +5,10 @@ import * as select from "admin/enhance/select"
 import * as responsiveTables from "admin/enhance/responsive_tables"
 import * as lightbox from "admin/enhance/lightbox"
 import * as ckfinder from "admin/enhance/ckfinder"
+import * as sortableTables from "admin/enhance/sortable_tables"
+import * as sparklines from "admin/enhance/sparklines"
 
-const enhancers = [dates, select, responsiveTables, lightbox, ckfinder]
+const enhancers = [dates, select, responsiveTables, lightbox, ckfinder, sortableTables, sparklines]
 
 // Applies every enhancer to `root`; call again for HTML added to the page later.
 export function enhance(root = document) {
@@ -72,6 +74,11 @@ document.addEventListener("change", (event) => {
 
   if (target.id) updateDependents(target)
 
+  // <select data-copy-to="selector">: copies the chosen value into those fields.
+  if (target.matches("[data-copy-to]")) {
+    document.querySelectorAll(target.dataset.copyTo).forEach((field) => { field.value = target.value })
+  }
+
   // <input data-slug-from="#name">: filled from #name, if still empty, when #name changes.
   if (target.id) {
     document.querySelectorAll(`[data-slug-from="#${CSS.escape(target.id)}"]`).forEach((slug) => {
@@ -85,8 +92,8 @@ function slugify(text) {
 }
 
 // <tag data-show-when="#field">: shown only while #field is checked (a check
-// box) or, for other fields, while its value equals data-show-value; with no
-// data-show-value, while it has any value.
+// box) or, for other fields, while its value equals data-show-value, or
+// differs from data-hide-value; with neither, while it has any value.
 function updateDependents(field) {
   document.querySelectorAll(`[data-show-when="#${CSS.escape(field.id)}"]`).forEach((element) => {
     let visible
@@ -94,6 +101,8 @@ function updateDependents(field) {
       visible = field.checked
     } else if (element.hasAttribute("data-show-value")) {
       visible = field.value === element.dataset.showValue
+    } else if (element.hasAttribute("data-hide-value")) {
+      visible = field.value !== element.dataset.hideValue
     } else {
       visible = field.value !== ""
     }
@@ -150,6 +159,36 @@ document.addEventListener("click", (event) => {
     }
   }
 
+  // data-toggle-sibling="selector": shows or hides the siblings it selects.
+  const toggler = event.target.closest("[data-toggle-sibling]")
+  if (toggler) {
+    event.preventDefault()
+    for (const sibling of toggler.parentElement.children) {
+      if (sibling !== toggler && sibling.matches(toggler.dataset.toggleSibling)) sibling.hidden = !sibling.hidden
+    }
+  }
+
+  // data-copy-fields="shipping_:billing_": copies every field whose id starts
+  // with the first prefix into the field with the second prefix and the same
+  // rest of the id (order_shipping_city -> order_billing_city).
+  const copier = event.target.closest("[data-copy-fields]")
+  if (copier) {
+    event.preventDefault()
+    const [from, to] = copier.dataset.copyFields.split(":")
+    document.querySelectorAll(`[id^="${CSS.escape(from)}"]`).forEach((source) => {
+      const target = document.getElementById(to + source.id.slice(from.length))
+      if (target) target.value = source.value
+    })
+  }
+
+  // data-set-field="#field=value" on a submit button: sets that field first,
+  // e.g. a hidden flag that says which of several buttons was pressed.
+  const setter = event.target.closest("[data-set-field]")
+  if (setter) {
+    const [selector, ...rest] = setter.dataset.setField.split("=")
+    document.querySelectorAll(selector).forEach((field) => { field.value = rest.join("=") })
+  }
+
 })
 
 // form.simple_form2: the submit button stays disabled until something changes.
@@ -174,11 +213,15 @@ function init() {
   initDependents(document)
   document.querySelectorAll("form.simple_form2").forEach(trackChanges)
 
-  // [data-autoselect]: focus the field and select its text.
+  // [data-autoselect]: focus the field and select its text; [data-autofocus]:
+  // just focus it (the layout's search box has the autofocus attribute).
   const autoselect = document.querySelector("[data-autoselect]")
+  const autofocus = document.querySelector("[data-autofocus]")
   if (autoselect) {
     autoselect.focus()
     autoselect.select?.()
+  } else if (autofocus) {
+    autofocus.focus()
   }
 }
 

@@ -517,11 +517,14 @@ form.categories li { margin: 5px; }
 .card-warning > .card-header { background-color: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
 .card-danger > .card-header { background-color: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
 .card > .table, .card > .table-responsive > .table { margin-bottom: 0; }
+/* Dashboard stat cards: a big number in the header, a "View Details" footer link. */
+.admin-main .huge { font-size: 2.5rem; font-weight: 600; line-height: 1.1; }
+.admin-main .card > a { text-decoration: none; }
 
-/* Form fields that views write without Bootstrap classes (select_tag, text_field_tag),
-   styled like small .form-select / .form-control. */
-.admin-main select:not([class]),
-.admin-main input:not([class]):is([type=text], [type=search], [type=number], [type=email], [type=tel], [type=date], [type=password], :not([type])) {
+/* Form fields that views write without Bootstrap's own classes (select_tag,
+   text_field_tag, class="date-field" ...), styled like small .form-select /
+   .form-control. Tom Select and Trix draw their own inner fields. */
+.admin-main :is(select, textarea, input:is([type=text], [type=search], [type=number], [type=numeric], [type=email], [type=tel], [type=url], [type=date], [type=datetime-local], [type=time], [type=password], :not([type]))):not(.form-control, .form-select, .form-control-plaintext, .form-check-input, .btn, .trix-input, .ts-wrapper *, .ts-dropdown *, trix-toolbar *) {
   padding: 0.25rem 0.5rem;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -530,10 +533,24 @@ form.categories li { margin: 5px; }
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
 }
-.admin-main select:not([class]) { padding-right: 1.75rem; }
-.admin-main select:not([class]):focus,
-.admin-main input:not([class]):focus {
+.admin-main select:not(.form-select, .ts-wrapper *) { padding-right: 1.75rem; }
+.admin-main :is(select, textarea, input):not(.form-control, .form-select, .form-control-plaintext, .form-check-input, .btn, .ts-wrapper *, .ts-dropdown *):focus {
   border-color: #86b7fe;
   outline: 0;
   box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
 }
+
+/* table[data-sortable] (enhance/sortable_tables.js) */
+.sortable-header { cursor: pointer; user-select: none; white-space: nowrap; }
+.sortable-header::after { content: "\f0dc"; font: var(--fa-font-solid); margin-left: 0.35em; opacity: 0.3; }
+.sortable-header[aria-sort="ascending"]::after { content: "\f0de"; opacity: 0.8; }
+.sortable-header[aria-sort="descending"]::after { content: "\f0dd"; opacity: 0.8; }
+
+/* [data-sparkline] (enhance/sparklines.js) */
+.sparkline { vertical-align: middle; overflow: visible; }
+.sparkline-line { fill: none; stroke: var(--bs-primary); stroke-width: 1.25; stroke-linejoin: round; }
+.sparkline-area { fill: var(--bs-primary); opacity: 0.12; }
+.sparkline-dot { fill: var(--bs-danger); }
+
+/* sales-chart controller */
+.sales-chart { position: relative; height: 320px; }
