@@ -170,3 +170,9 @@ select.form-control { appearance: auto; }
 /* Spinner used by old views */
 .loader { width: 3rem; height: 3rem; margin: 2rem auto; border: 0.3em solid var(--bs-primary); border-right-color: transparent; border-radius: 50%; animation: legacy-spin 0.75s linear infinite; }
 @keyframes legacy-spin { to { transform: rotate(360deg); } }
+
+/* Glyphicons (no font in Bootstrap 5): the two still used, drawn with Font Awesome */
+.glyphicon { display: inline-block; font-family: "Font Awesome 6 Free"; font-weight: 900; font-style: normal; line-height: 1; -webkit-font-smoothing: antialiased; }
+.glyphicon-phone-alt::before { content: "\f095"; } /* phone */
+.glyphicon-plus::before { content: "\2b"; }
+#side-menu > li > a > .glyphicon:first-child + * { margin-left: 0; }

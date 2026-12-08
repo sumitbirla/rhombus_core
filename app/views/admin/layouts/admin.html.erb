@@ -15,7 +15,7 @@
     </button>
 
     <a class="navbar-brand admin-brand" href="/admin">
-      <%= Cache.setting(:system, "Website Name") %>
+      <%= Cache.setting(Rails.configuration.domain_id, :system, "Website Name") %>
       <% unless Rails.env.production? %>
         <span class="badge text-bg-warning admin-env d-none d-sm-inline-block"><%= Rails.env %></span>
       <% end %>

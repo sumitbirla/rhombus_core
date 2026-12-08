@@ -329,10 +329,12 @@ th .current.desc::after { content: "\f0dd"; }
   margin: 0;
 }
 
-label.required::after,
-.col-form-label.required::after {
-  content: " *";
+/* simple_form marks required fields with <abbr title="required">*</abbr>. */
+label abbr[title="required"] {
   color: var(--bs-danger);
+  text-decoration: none;
+  border: 0;
+  cursor: default;
 }
 
 /* ------------------------------------------- app classes used in the views */

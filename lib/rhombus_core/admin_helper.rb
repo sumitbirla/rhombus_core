@@ -4,9 +4,14 @@ module RhombusCore
   # controller (including the Bootstrap 3 customer portals) would pick up.
   module AdminHelper
     # URL of a file under /rhombus/admin on the static files host, cache-busted.
+    # RHOMBUS_ADMIN_ASSETS_URL overrides the host, e.g. "/rhombus/admin" to serve
+    # them from the app's own public/ while developing against a database whose
+    # "Static Files Url" setting points at production.
     def admin_asset_url(path)
       return path if path.start_with?("http://", "https://", "//")
-      "#{cdn_url("#{AdminAssets::BASE_PATH}/#{path}")}?v=#{AdminAssets::VERSION}"
+      base = ENV["RHOMBUS_ADMIN_ASSETS_URL"].presence&.chomp("/") ||
+             cdn_url(AdminAssets::BASE_PATH)
+      "#{base}/#{path}?v=#{AdminAssets.cache_key}"
     end
 
     # A native import map for the admin's ES modules and Stimulus controllers.

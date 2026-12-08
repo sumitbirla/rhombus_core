@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
-  <title><%= Cache.setting('System', 'Website Name') %> Login</title>
+  <title><%= Cache.setting(Rails.configuration.domain_id, :system, 'Website Name') %> Login</title>
   <%= render 'admin/shared/head' %>
   <%= yield :head %>
 </head>
 
 <body class="admin-dialog">
   <main class="admin-dialog-main">
-    <div class="admin-dialog-brand"><%= Cache.setting('System', 'Website Name') %></div>
+    <div class="admin-dialog-brand"><%= Cache.setting(Rails.configuration.domain_id, :system, 'Website Name') %></div>
     <%= yield %>
   </main>
 </body>

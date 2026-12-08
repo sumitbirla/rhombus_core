@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.08.1"
+    VERSION = "2026.12.08.2"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -45,6 +45,15 @@ module RhombusCore
       # identifier: the Stimulus identifier used in data-controller="...".
       def register_controller(identifier, path)
         @controllers[identifier] = path
+      end
+
+      # Cache-busting stamp for asset URLs: VERSION, except in development,
+      # where it follows the newest file so edits show up on reload.
+      def cache_key
+        return VERSION unless defined?(Rails) && Rails.env.development?
+        newest = @sources.flat_map { |dir| Dir.glob(dir.join("**/*").to_s) }
+                         .map { |file| File.mtime(file).to_i }.max
+        newest ? newest.to_s : VERSION
       end
     end
 
