@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.08.2"
+    VERSION = "2026.12.08.3"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -25,6 +25,7 @@ module RhombusCore
     # Maps Font Awesome 4 class names ("fa fa-sign-out", "fa-file-text-o") still used in views.
     FONT_AWESOME_V4_SHIMS = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/v4-shims.min.css".freeze
     STIMULUS = "https://cdn.jsdelivr.net/npm/@hotwired/stimulus@3.2.2/dist/stimulus.js".freeze
+    TRIX = "https://cdn.jsdelivr.net/npm/trix@2.1.20/dist/trix.esm.min.js".freeze
 
     @sources = []
     @pins = {}
@@ -63,10 +64,17 @@ module RhombusCore
     pin "admin", "js/admin.js"
     pin "admin/ujs", "js/ujs.js"
     pin "admin/behaviors", "js/behaviors.js"
+    pin "admin/lazy", "js/lazy.js"
+    pin "admin/enhance/dates", "js/enhance/dates.js"
+    pin "admin/enhance/select", "js/enhance/select.js"
+    pin "admin/enhance/responsive_tables", "js/enhance/responsive_tables.js"
+    pin "admin/enhance/lightbox", "js/enhance/lightbox.js"
+    pin "trix", TRIX
 
     register_controller "sidebar", "js/controllers/sidebar_controller.js"
     register_controller "theme", "js/controllers/theme_controller.js"
     register_controller "print-dialog", "js/controllers/print_dialog_controller.js"
     register_controller "passkey-login", "js/controllers/passkey_login_controller.js"
+    register_controller "rich-text", "js/controllers/rich_text_controller.js"
   end
 end

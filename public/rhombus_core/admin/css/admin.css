@@ -374,6 +374,93 @@ form.categories li { margin: 5px; }
 .date-field { max-width: 11rem; }
 .datetime-field { max-width: 14rem; }
 
+/* ---------------------------------------------- rich text (Trix editor) */
+
+.rich-text trix-toolbar {
+  margin-bottom: 0.35rem;
+}
+
+.rich-text trix-toolbar .trix-button-group {
+  border-color: var(--bs-border-color);
+  margin-bottom: 0.25rem;
+}
+
+.rich-text trix-toolbar .trix-button {
+  border-bottom-color: var(--bs-border-color);
+}
+
+/* No upload backend, so no attach button. */
+.rich-text trix-toolbar .trix-button-group--file-tools {
+  display: none;
+}
+
+.rich-text trix-editor.form-control {
+  min-height: 12rem;
+  height: auto;
+  overflow-y: auto;
+}
+
+.rich-text trix-editor:empty:not(:focus)::before {
+  color: var(--bs-secondary-color);
+}
+
+/* Trix's toolbar icons are dark SVGs; invert them on the dark theme. */
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button {
+  background-color: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button--icon::before {
+  filter: invert(1);
+}
+
+[data-bs-theme="dark"] .rich-text trix-toolbar .trix-button.trix-active {
+  background-color: var(--bs-secondary-bg);
+}
+
+/* ------------------------------------------------- Tom Select, dark theme */
+
+[data-bs-theme="dark"] .ts-control,
+[data-bs-theme="dark"] .ts-dropdown,
+[data-bs-theme="dark"] .ts-control input {
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .ts-dropdown .active {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+
+/* -------------------------------------------------- image viewer (lightbox) */
+
+.admin-lightbox .modal-body {
+  background: #111;
+  min-height: 10rem;
+}
+
+.admin-lightbox-image {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.admin-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+}
+
+.admin-lightbox-nav:hover { background: rgba(0, 0, 0, 0.7); }
+.admin-lightbox-nav.prev { left: 0.75rem; }
+.admin-lightbox-nav.next { right: 0.75rem; }
+
 /* ------------------------------------------------------------ login page */
 
 .admin-dialog-main {

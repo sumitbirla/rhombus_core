@@ -1,7 +1,6 @@
 /*
- * TEMPORARY: the jQuery-based set-up that used to sit in the admin layout,
- * plus shims so unconverted views keep working with Bootstrap 5. Each block is
- * replaced in phase 2 (plugins) or 3 (views); delete this file with legacy/.
+ * TEMPORARY: shims so unconverted views keep working with Bootstrap 5 and
+ * without the old jQuery plugins. Delete this file with legacy/ after phase 3.
  */
 
 // CKFinder file chooser, called from inline onclick="filePopup('field_id')".
@@ -44,14 +43,9 @@ jQuery(function ($) {
     };
   }
 
-  if ($.fn.footable) $('.footable').footable();
-
-  if ($.fn.datetimepicker) {
-    $('.datetime-field').datetimepicker({ formatTime: 'g:i A', format: 'Y-m-d h:i A' });
-    $('.date-field').datetimepicker({ format: 'Y-m-d', timepicker: false, mask: true });
-  }
-
-  if ($.fn.datepicker) {
-    $('.input-group.date').datepicker({ dateFormat: 'yy-mm-dd' });
-  }
+  // Plugins replaced in phase 2. Views that still call them inline get a
+  // no-op, so the rest of their script runs; js/enhance/* does the work.
+  ['chosen', 'tagsinput', 'footable', 'datetimepicker', 'datepicker', 'lightbox'].forEach(function (name) {
+    if (!$.fn[name]) $.fn[name] = function () { return this; };
+  });
 });

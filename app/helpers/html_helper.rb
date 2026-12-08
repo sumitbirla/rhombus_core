@@ -108,83 +108,83 @@ module HtmlHelper
     str.html_safe
   end
 
+  # A text field plus "Browse Server" (CKFinder) for picking a file path.
   def ckfinder_input(obj, attr_name, options = {})
     obj_name = obj.class.name.underscore
-    element_id = obj_name + "_" + attr_name
+    element_id = "#{obj_name}_#{attr_name}"
     value = obj.send(attr_name)
 
     preview = ""
     unless (options[:preview] == false) || value.blank?
-      preview = "<img src='#{cdn_image_url(value, 200, 120, 0)}'/><br>"
+      preview = tag.img(src: cdn_image_url(value, 200, 120, 0), class: "d-block mb-2")
     end
 
-    str = <<-EOF
-      <div class="form-group #{element_id}">
-    	  <label class="string optional control-label col-sm-3" for="#{element_id}">#{attr_name}</label>
-        <div class="col-md-9">
-          #{preview}
-    	    <input type="text" class="form-control" style="width: 50%; display: inline;" name="#{obj_name}[#{attr_name}]" id="#{element_id}" value="#{value}" />
-          <input type="button" value="Browse Server" class="btn btn-default" onclick="filePopup('#{element_id}')">
-        </div>
-      </div>
-    EOF
-
-    str.html_safe
+    tag.div(class: "row mb-3 #{element_id}") do
+      label_tag(element_id, attr_name.to_s.humanize, class: "col-sm-3 col-form-label text-sm-end") +
+        tag.div(class: "col-sm-9") do
+          preview.html_safe +
+            tag.div(class: "input-group") do
+              text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control") +
+                button_tag("Browse server", type: "button", class: "btn btn-outline-secondary",
+                           onclick: "filePopup('#{element_id}')")
+            end
+        end
+    end
   end
 
+  # Rich-text editor (Trix) for obj.attr_name, laid out like the admin's
+  # horizontal form rows. Name kept from the CKEditor days; see rich_text_field.
   def ckeditor_input(obj, attr_name, options = {})
     obj_name = obj.class.name.underscore
-    element_id = obj_name + "_" + attr_name
-    value = obj.send(attr_name)
+    element_id = "#{obj_name}_#{attr_name}"
 
-    str = <<-EOF
-      <div class="form-group #{element_id}">
-    	  <label class="string optional control-label col-sm-3" for="#{element_id}">#{attr_name.titlecase}</label>
-        <div class="col-md-9">
-    	    <textarea class="form-control" name="#{obj_name}[#{attr_name}]" id="#{element_id}">#{value}</textarea>
-        </div>
-      </div>
-    
-      <script>
-      ClassicEditor
-      	.create( document.querySelector( '##{element_id}' ), {
-      		ckfinder: {
-      			uploadUrl: '/ckfinder/core/connector/php/connector.php?command=QuickUpload&type=Images&responseType=json',
-      		},
-      		toolbar: [ 'heading', '|', 'bold', 'italic', 'link', 'ckfinder', '|', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', 'undo', 'redo' ]
-      	} )
-      	.catch( error => {
-      		console.error( error );
-      	} );
-        </script>
-    EOF
-
-    str.html_safe
+    tag.div(class: "row mb-3 #{element_id}") do
+      label_tag(element_id, options[:label] || attr_name.to_s.titlecase, class: "col-sm-3 col-form-label text-sm-end") +
+        tag.div(class: "col-sm-9") do
+          rich_text_field("#{obj_name}[#{attr_name}]", element_id, obj.send(attr_name))
+        end
+    end
   end
 
+  # The editor alone, without label or grid.
   def ckeditor_input_field(obj, attr_name, options = {})
     obj_name = obj.class.name.underscore
-    element_id = obj_name + "_" + attr_name
-    value = obj.send(attr_name)
+    rich_text_field("#{obj_name}[#{attr_name}]", "#{obj_name}_#{attr_name}", obj.send(attr_name))
+  end
 
-    str = <<-EOF
-			<textarea class="form-control" name="#{obj_name}[#{attr_name}]" id="#{element_id}">#{value}</textarea>
+  # Elements and attributes Trix keeps when it loads HTML. Anything else
+  # (tables, h2-h6, images, embeds, inline styles) it would drop on save.
+  TRIX_SAFE_ELEMENTS = %w[div p br strong b em i del s strike a h1 blockquote pre code ul ol li span].freeze
+  TRIX_SAFE_ATTRIBUTES = { "a" => %w[href title] }.freeze
 
-      <script>
-      ClassicEditor
-      	.create( document.querySelector( '##{element_id}' ), {
-      		ckfinder: {
-      			uploadUrl: '/ckfinder/core/connector/php/connector.php?command=QuickUpload&type=Images&responseType=json',
-      		},
-      		toolbar: [ 'heading', '|', 'bold', 'italic', 'link', 'ckfinder', '|', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', 'undo', 'redo' ]
-      	} )
-      	.catch( error => {
-      		console.error( error );
-      	} );
-        </script>
-    EOF
+  def trix_safe_html?(html)
+    return true if html.blank?
+    Nokogiri::HTML::DocumentFragment.parse(html).traverse do |node|
+      next unless node.element?
+      return false unless TRIX_SAFE_ELEMENTS.include?(node.name)
+      allowed = TRIX_SAFE_ATTRIBUTES.fetch(node.name, [])
+      return false unless node.attribute_nodes.all? { |a| allowed.include?(a.name) }
+    end
+    true
+  end
 
-    str.html_safe
+  # Trix editor posting HTML as `name`. If the stored HTML has markup Trix
+  # can't keep, shows an HTML source box instead, so saving never loses it.
+  def rich_text_field(name, id, value)
+    value = value.to_s
+    if trix_safe_html?(value)
+      tag.div(class: "rich-text", data: { controller: "rich-text" }) do
+        hidden_field_tag(name, value, id: id) +
+          content_tag("trix-editor", "", input: id, class: "trix-content form-control",
+                      data: { rich_text_target: "editor" })
+      end
+    else
+      text_area_tag(name, value, id: id, rows: 14, class: "form-control font-monospace small") +
+        tag.div(class: "form-text") do
+          tag.i(class: "fa-solid fa-code") + " Editing as HTML: this text has formatting the editor " \
+            "can't keep (such as tables, sub-headings or images)."
+        end
+    end
   end
 
   def cdn_url(path)

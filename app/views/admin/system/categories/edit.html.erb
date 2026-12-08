@@ -28,27 +28,9 @@
 
   </div>
 
-  <br>
-  <b>Description 1</b>
-  <%= f.input_field :desc1 %>
-  <script>
-      ClassicEditor
-          .create(document.querySelector('#category_desc1'))
-          .catch(error => {
-              console.error(error);
-          });
-  </script>
-  <br>
+  <%= ckeditor_input @category, "desc1", label: "Description 1" %>
 
-  <b>Description 2</b>
-  <%= f.input_field :desc2 %>
-  <script>
-      ClassicEditor
-          .create(document.querySelector('#category_desc2'))
-          .catch(error => {
-              console.error(error);
-          });
-  </script>
+  <%= ckeditor_input @category, "desc2", label: "Description 2" %>
 
   <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 <% end %>

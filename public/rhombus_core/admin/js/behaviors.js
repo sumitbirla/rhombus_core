@@ -1,5 +1,24 @@
 // Page-wide behaviours keyed off class names and ids that many admin views
 // already use, so the views need no data-controller markup for them.
+import * as dates from "admin/enhance/dates"
+import * as select from "admin/enhance/select"
+import * as responsiveTables from "admin/enhance/responsive_tables"
+import * as lightbox from "admin/enhance/lightbox"
+
+const enhancers = [dates, select, responsiveTables, lightbox]
+
+// Applies every enhancer to `root`; call again for HTML added to the page later.
+export function enhance(root = document) {
+  for (const enhancer of enhancers) {
+    try {
+      const result = enhancer.enhance(root)
+      result?.catch?.((error) => console.error(error))
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+window.adminEnhance = enhance
 
 // "Select all" check box (#chkAll) for the .multiselect boxes in a list;
 // a checked row gets the .highlight class.
@@ -36,6 +55,7 @@ function trackChanges(form) {
 }
 
 function init() {
+  enhance(document)
   document.querySelectorAll("form.simple_form2").forEach(trackChanges)
 }
 

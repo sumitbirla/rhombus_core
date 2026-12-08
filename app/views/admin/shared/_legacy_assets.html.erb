@@ -1,26 +1,16 @@
 <%#
-  TEMPORARY, until every admin view is converted (phases 2 and 3 of the
-  Bootstrap 5 migration). Keeps views that still use Bootstrap 3 classes,
-  jQuery and the old jQuery plugins working on the new layout. Delete this
+  TEMPORARY, until every admin view is converted (phase 3 of the Bootstrap 5
+  migration). Keeps views that still use Bootstrap 3 classes and inline
+  jQuery working on the new layout. The old jQuery plugins were replaced in
+  phase 2 (js/enhance/*, rich_text_controller.js). Delete this
   partial, its render in admin.html.erb and public/rhombus_core/admin/legacy/
   when the last view is converted.
 %>
 <link href="<%= admin_asset_url "legacy/bs3-compat.css" %>" rel="stylesheet">
-<link href="<%= cdn_url "/rhombus/datetimepicker/jquery.datetimepicker.css" %>" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.5/css/lightbox.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.min.css" rel="stylesheet">
-<link href="<%= cdn_url "/rhombus/footable/css/footable.bootstrap.min.css" %>" rel="stylesheet">
-<link href="<%= cdn_url "/rhombus/bootstrap-tagsinput/bootstrap-tagsinput.css" %>" rel="stylesheet">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://code.jquery.com/jquery-migrate-3.5.2.min.js"></script>
 <script>jQuery.migrateMute = true;</script>
-<script src="https://code.jquery.com/ui/1.13.3/jquery-ui.min.js"></script>
-<script src="<%= cdn_url "/rhombus/datetimepicker/jquery.datetimepicker.js" %>"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.5/js/lightbox.min.js"></script>
-<script src="<%= cdn_url "/rhombus/footable/js/footable.min.js" %>"></script>
-<script src="https://cdn.ckeditor.com/ckeditor5/12.0.0/classic/ckeditor.js"></script>
+<%# CKFinder: file browser behind "Browse server" (filePopup) and CMS > File Manager. %>
 <script src="/ckfinder3/ckfinder.js"></script>
-<script src="<%= cdn_url "/rhombus/bootstrap-tagsinput/bootstrap-tagsinput.min.js" %>"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"></script>
 <script src="<%= admin_asset_url "legacy/compat.js" %>"></script>
