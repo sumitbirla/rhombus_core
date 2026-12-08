@@ -1,11 +1,11 @@
-<%= link_to new_admin_system_notification_path, class: 'btn btn-sm btn-default pull-right' do %>
+<%= link_to new_admin_system_notification_path, class: 'btn btn-sm btn-outline-secondary float-end' do %>
   <i class="fa fa-plus"></i> New notification
 <% end %>
 <h2><i class="fa fa-bell-o"></i>&nbsp; Notifications</h2>
 
 
 <%= will_paginate @notifications %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>Time</th>
     <th>Title</th>
@@ -19,7 +19,7 @@
       <td><%= notification.title %>
       <td>
         <% if notification.user_id.nil? %>
-          <span class="label label-warning">broadcast</span>
+          <span class="badge text-bg-warning">broadcast</span>
         <% else %>
           <%= link_to notification.user, admin_system_user_path(notification.user) %>
         <% end %>

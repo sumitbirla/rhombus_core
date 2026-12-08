@@ -1,21 +1,21 @@
 <h2><i class="fa fa-rocket"></i> <%= @affiliate.name %></h2>
 <hr>
 
-<ul class="nav nav-tabs">
-  <li><%= link_to "Summary", edit_admin_system_affiliate_path(@affiliate) %></li>
-  <li><%= link_to "Categories", categories_admin_system_affiliate_path(@affiliate) %></li>
-  <li class="active"><a href="#">Products</a></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+  <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Products</a></li>
 </ul>
 <br/>
 <form action="/admin/system/affiliates/<%= params[:id] %>/products_remove" method="post">
   <h4>Listed products &nbsp;
-    <button class="btn btn-sm btn-default"><i class="icon-minus"></i> remove selected</button>
+    <button class="btn btn-sm btn-outline-secondary"><i class="fa fa-minus"></i> remove selected</button>
   </h4>
   <%= token_tag %>
   <input type="hidden" name="id" value="<%= params[:id] %>">
-  <table class="table table-striped table-condensed">
+  <table class="table table-striped table-sm">
     <tr>
-      <th><input type="checkbox" id="check-all-listed"></th>
+      <th><input type="checkbox" id="check-all-listed" data-check-all="input[name='affiliate_product_ids[]']" aria-label="Select all"></th>
       <th>Item #</th>
       <th>Title</th>
       <th>Price</th>
@@ -50,15 +50,15 @@
 
 <form action="/admin/system/affiliates/<%= params[:id] %>/products" method="post">
   <h4>Available products &nbsp;
-    <button class="btn btn-sm btn-default"><i class="icon-plus"></i> add selected</button>
+    <button class="btn btn-sm btn-outline-secondary"><i class="fa fa-plus"></i> add selected</button>
   </h4>
   <%= token_tag %>
   <input type="hidden" name="id" value="<%= params[:id] %>">
 
   <% products = Product.order(:title).all %>
-  <table class="table table-striped table-condensed">
+  <table class="table table-striped table-sm">
     <tr>
-      <th><input type="checkbox" id="check-all-available"></th>
+      <th><input type="checkbox" id="check-all-available" data-check-all="input[name='product_ids[]']" aria-label="Select all"></th>
       <th>Item #</th>
       <th>Title</th>
       <th>Price</th>
@@ -79,21 +79,6 @@
 
 <%= content_for :title do %>
   Affiliates: <%= @affiliate.name %>
-<% end %>
-
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-          $("#check-all-available").click(function () {
-              $("input[name='product_ids[]']").prop("checked", this.checked)
-          });
-
-          $("#check-all-listed").click(function () {
-              $("input[name='affiliate_product_ids[]']").prop("checked", this.checked)
-          });
-      })
-  </script>
 <% end %>
 
 

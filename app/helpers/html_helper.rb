@@ -102,7 +102,7 @@ module HtmlHelper
     str = ""
 
     obj.tag_list.each do |tag|
-      str += "<span class='label label-info'>#{tag}</span> &nbsp;"
+      str += "<span class='badge text-bg-info me-1'>#{ERB::Util.h(tag)}</span>"
     end
 
     str.html_safe
@@ -126,7 +126,7 @@ module HtmlHelper
             tag.div(class: "input-group") do
               text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control") +
                 button_tag("Browse server", type: "button", class: "btn btn-outline-secondary",
-                           onclick: "filePopup('#{element_id}')")
+                           data: { file_popup: element_id })
             end
         end
     end

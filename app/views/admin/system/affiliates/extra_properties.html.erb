@@ -1,10 +1,10 @@
 <h2><i class="fa fa-rocket"></i> <%= @affiliate.name %></h2>
 <hr>
 
-<ul class="nav nav-tabs">
-  <li><%= link_to "Summary", edit_admin_system_affiliate_path(@affiliate) %></li>
-  <li><%= link_to "Categories", categories_admin_system_affiliate_path(@affiliate) %></li>
-  <li class="active"><%= link_to "Extra Properties", '#' %></li>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><%= link_to "Summary", edit_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Categories", categories_admin_system_affiliate_path(@affiliate), class: "nav-link" %></li>
+  <li class="nav-item"><%= link_to "Extra Properties", '#', class: "nav-link active", aria: { current: "page" } %></li>
 </ul>
 
 <%= render 'admin/shared/extra_properties_list', object: @affiliate, redirect: admin_system_affiliate_path(@affiliate) %>

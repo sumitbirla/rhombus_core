@@ -1,17 +1,17 @@
 <%= render partial: 'admin/shared/user_summary', locals: {user: @user} %>
 <%= render partial: 'admin/shared/user_tabs', locals: {user: @user, counts: @counts, selected: :vouchers} %>
 
-<form action="/admin/system/users/<%= @user.id %>/vouchers" method="post" class="pull-right" style="margin: 10px 0 0 0">
+<form action="/admin/system/users/<%= @user.id %>/vouchers" method="post" class="float-end" style="margin: 10px 0 0 0">
   <%= token_tag %>
   <input type="text" name="amount" class="col-md-3" placeholder="$0.0"/> &nbsp;
   <input type="text" name="notes" class="col-md-6" placeholder="notes"/>
-  <button class="btn btn-sm btn-default">Add Credit</button>
+  <button class="btn btn-sm btn-outline-secondary">Add Credit</button>
 </form>
 
 <br/><b>Balance:</b> <%= number_to_currency @vouchers.sum { |x| x.amount } %>
 
 <%= will_paginate @vouchers %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th>Code</th>
     <th>Issued</th>

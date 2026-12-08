@@ -1,6 +1,6 @@
 <% if params[:q] && object %>
-  <div class="bs-callout <%= object.total_entries == 0 ? "bs-callout-danger" : "bs-callout-info" %>">
-    <%= link_to request.url.split('?').first, class: "pull-right btn btn-xs btn-default" do %>
+  <div class="alert <%= object.total_entries == 0 ? "alert-danger" : "alert-info" %>">
+    <%= link_to request.url.split('?').first, class: "float-end btn btn-sm btn-outline-secondary" do %>
       <i class="fa fa-times"></i> clear filter
     <% end %>
     Found <%= pluralize(object.total_entries, "record") %> matching '<%= params[:q] %>'

@@ -1,10 +1,10 @@
-<h2><i class="icon-bell"></i> <%= @notification.title %></h2>
+<h2><i class="fa fa-bell"></i> <%= @notification.title %></h2>
 <hr/>
 <%= simple_form_for [:admin, :system, @notification] do |f| %>
 
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :title, input_html: {class: 'span5'} %>
+  <%= f.input :title %>
   <%= f.association :user, hint: '(leave blank for broadcast)' %>
   <%= f.input :start_time, as: :string, input_html: {class: "datetime-field"} %>
   <%= f.input :expire_time, as: :string, input_html: {class: "datetime-field"} %>

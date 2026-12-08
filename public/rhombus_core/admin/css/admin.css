@@ -509,3 +509,31 @@ form.categories li { margin: 5px; }
   .admin-main { padding: 0; }
   .col-md-4, .col-md-6 { width: 50%; }
 }
+
+/* Coloured card headers (the old panel-success etc.): <div class="card card-success"> */
+.card-primary > .card-header { background-color: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.card-success > .card-header { background-color: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.card-info > .card-header { background-color: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }
+.card-warning > .card-header { background-color: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.card-danger > .card-header { background-color: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.card > .table, .card > .table-responsive > .table { margin-bottom: 0; }
+
+/* Form fields that views write without Bootstrap classes (select_tag, text_field_tag),
+   styled like small .form-select / .form-control. */
+.admin-main select:not([class]),
+.admin-main input:not([class]):is([type=text], [type=search], [type=number], [type=email], [type=tel], [type=date], [type=password], :not([type])) {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+}
+.admin-main select:not([class]) { padding-right: 1.75rem; }
+.admin-main select:not([class]):focus,
+.admin-main input:not([class]):focus {
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}

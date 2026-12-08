@@ -1,7 +1,9 @@
-<div class="pull-right">
-  <%= select_tag :role_id, options_from_collection_for_select(Role.all, :id, :name, params[:role_id]), prompt: 'All roles' %> &nbsp;
-  <%= select_tag :status, options_for_select(User.distinct(:status).pluck(:status), params[:status]), prompt: 'Any status' %> &nbsp;
-  <%= link_to new_admin_system_user_path, class: 'btn btn-sm btn-default' do %>
+<div class="float-end d-flex gap-2 align-items-center">
+  <form action="<%= admin_system_users_path %>" method="get" class="d-flex gap-2" data-autosubmit>
+    <%= select_tag :role_id, options_from_collection_for_select(Role.all, :id, :name, params[:role_id]), prompt: 'All roles', class: "form-select form-select-sm w-auto" %>
+    <%= select_tag :status, options_for_select(User.distinct(:status).pluck(:status), params[:status]), prompt: 'Any status', class: "form-select form-select-sm w-auto" %>
+  </form>
+  <%= link_to new_admin_system_user_path, class: 'btn btn-sm btn-outline-secondary' do %>
     <i class="fa fa-plus"></i> New user
   <% end %>
 </div>
@@ -13,7 +15,7 @@
 
 
 <%= will_paginate @users %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th><%= sortable "core_users.id", "ID" %></th>
     <th><%= sortable "core_users.name", "Name" %></th>
@@ -32,16 +34,6 @@
 
 <% content_for :title do %>
   Users
-<% end %>
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-          $("#role_id, #status").change(function () {
-              window.location = "/admin/system/users?role_id=" + $("#role_id").val() + "&status=" + $("#status").val();
-          });
-      });
-  </script>
 <% end %>
 
 

@@ -25,11 +25,3 @@
   <li><%= link_to "Notifications", admin_system_notifications_path %></li>
   <li class="active">New Notification Subscription</li>
 <% end %>
-
-<% content_for :head do %>
-    <script>
-      $(document).ready(function() {
-        $(".chosen-select").chosen({disable_search_threshold: 10});
-      });
-    </script>
-<% end %>

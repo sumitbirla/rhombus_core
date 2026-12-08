@@ -3,7 +3,8 @@
 <head>
   <title><%= Cache.setting(Rails.configuration.domain_id, :system, 'Website Name') %>: <%= yield :title %></title>
   <%= render 'admin/shared/head' %>
-  <%= render 'admin/shared/legacy_assets' %>
+  <%# TEMPORARY until rhombus_store is converted. RHOMBUS_ADMIN_LEGACY=off leaves it out, to check converted pages. %>
+  <%= render 'admin/shared/legacy_assets' unless ENV["RHOMBUS_ADMIN_LEGACY"] == "off" %>
   <%= yield :head %>
 </head>
 

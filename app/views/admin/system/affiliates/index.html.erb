@@ -1,11 +1,11 @@
-<div class="pull-right">
-  <form style="display: inline-block; margin-right: 20px;" action="" method="get" id="category-form">
-    <%= select_tag("c", options_from_collection_for_select(Category.where(entity_type: "affiliate"), :slug, :name, params[:c]), include_blank: '- all affiliates -') %>
+<div class="float-end d-flex gap-2 align-items-center">
+  <form action="" method="get" id="category-form" class="me-3" data-autosubmit>
+    <%= select_tag("c", options_from_collection_for_select(Category.where(entity_type: "affiliate"), :slug, :name, params[:c]), include_blank: '- all affiliates -', class: "form-select form-select-sm w-auto") %>
   </form>
-  <%= link_to new_admin_system_affiliate_path(c: params[:c]), class: 'btn btn-sm btn-default' do %>
+  <%= link_to new_admin_system_affiliate_path(c: params[:c]), class: 'btn btn-sm btn-outline-secondary' do %>
     <i class="fa fa-plus"></i> New affiliate
   <% end %>
-  <%= link_to admin_system_categories_path(type: :affiliate), class: 'btn btn-sm btn-default' do %>
+  <%= link_to admin_system_categories_path(type: :affiliate), class: 'btn btn-sm btn-outline-secondary' do %>
     <i class="fa fa-list-ul"></i> Setup categories
   <% end %>
 </div>
@@ -16,7 +16,7 @@
 <%= render "admin/shared/search_results_header", object: @affiliates %>
 
 <%= will_paginate @affiliates %>
-<table class="table table-striped table-condensed">
+<table class="table table-striped table-sm">
   <tr>
     <th><%= sortable "id", "ID" %></td>
     <th><%= sortable "name" %></th>
@@ -49,16 +49,6 @@
   Affiliates
 <% end %>
 
-
-<% content_for :head do %>
-  <script>
-      $(document).ready(function () {
-          $('#category-form select').change(function () {
-              $("#category-form").submit();
-          });
-      });
-  </script>
-<% end %>
 
 
 <% content_for :breadcrumbs do %>

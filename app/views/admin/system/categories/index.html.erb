@@ -1,10 +1,10 @@
-<%= link_to "new root category", new_admin_system_category_path(type: params[:type]), class: 'btn btn-sm btn-default pull-right' %>
+<%= link_to "new root category", new_admin_system_category_path(type: params[:type]), class: 'btn btn-sm btn-outline-secondary float-end' %>
 <h2><%= params[:type].titlecase %> Categories</h2>
 <hr>
 
 
 <% top_levels = @categories.select { |c| c.parent_id == nil } %>
-<table class="table table-condensed">
+<table class="table table-sm">
   <tr>
     <th>Sort</th>
     <th>Name</th>
@@ -25,9 +25,9 @@
 
       <td>
         <% if cat.hidden %>
-          <span class="label label-warning">no</span>
+          <span class="badge text-bg-warning">no</span>
         <% else %>
-          <span class="label label-success">yes</span>
+          <span class="badge text-bg-success">yes</span>
         <% end %>
       </td>
       <td class="actions">

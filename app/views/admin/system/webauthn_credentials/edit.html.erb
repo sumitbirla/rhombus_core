@@ -7,7 +7,7 @@
 %>
 
 <%= simple_form_for [:admin, :system, @webauthn_credential], html: { class: "col-md-6"} do |f| %>
-  <table class="table table-bordered table-condensed summary">
+  <table class="table table-bordered table-sm summary">
     <%= obj_property(@webauthn_credential, :user) { |x| link_to x.name, admin_system_user_path(x.id) } %>
     <%= obj_property @webauthn_credential, :authenticator_type %>
     <%= obj_property @webauthn_credential, :credential_id %>

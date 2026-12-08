@@ -4,8 +4,9 @@ import * as dates from "admin/enhance/dates"
 import * as select from "admin/enhance/select"
 import * as responsiveTables from "admin/enhance/responsive_tables"
 import * as lightbox from "admin/enhance/lightbox"
+import * as ckfinder from "admin/enhance/ckfinder"
 
-const enhancers = [dates, select, responsiveTables, lightbox]
+const enhancers = [dates, select, responsiveTables, lightbox, ckfinder]
 
 // Applies every enhancer to `root`; call again for HTML added to the page later.
 export function enhance(root = document) {
@@ -20,11 +21,15 @@ export function enhance(root = document) {
 }
 window.adminEnhance = enhance
 
-// "Select all" check box (#chkAll) for the .multiselect boxes in a list;
-// a checked row gets the .highlight class.
+// Fields whose change submits a form marked data-autosubmit; text fields are
+// left out so typing doesn't submit.
+const AUTOSUBMIT_FIELDS = "select, input[type=checkbox], input[type=radio]"
+
 document.addEventListener("change", (event) => {
   const target = event.target
 
+  // "Select all" check box (#chkAll) for the .multiselect boxes in a list;
+  // a checked row gets the .highlight class.
   if (target.id === "chkAll") {
     document.querySelectorAll("input.multiselect").forEach((box) => {
       box.checked = target.checked
@@ -35,6 +40,116 @@ document.addEventListener("change", (event) => {
   if (target.matches("input.multiselect")) {
     target.closest("tr")?.classList.toggle("highlight", target.checked)
   }
+
+  // <input type="checkbox" data-check-all="selector">: checks or clears every box it selects.
+  if (target.matches("[data-check-all]")) {
+    document.querySelectorAll(target.dataset.checkAll).forEach((box) => {
+      box.checked = target.checked
+    })
+  }
+
+  // data-autosubmit on a form (any select or check box in it) or on one field.
+  const form = target.form
+  if (form && (target.matches("[data-autosubmit]") ||
+               (form.matches("[data-autosubmit]") && target.matches(AUTOSUBMIT_FIELDS)))) {
+    form.requestSubmit()
+  }
+
+  // <select data-navigate>: each option's value is a URL to go to.
+  if (target.matches("select[data-navigate]") && target.value) {
+    window.location.assign(target.value)
+  }
+
+  if (target.matches("select[data-switch-next]")) switchNext(target)
+
+  // data-clear-siblings: choosing a value in one of these fields clears the
+  // others beside it, so only one of them is ever sent.
+  if (target.matches("[data-clear-siblings]") && target.value !== "") {
+    for (const sibling of target.parentElement.children) {
+      if (sibling !== target && sibling.matches("[data-clear-siblings]")) sibling.value = ""
+    }
+  }
+
+  if (target.id) updateDependents(target)
+
+  // <input data-slug-from="#name">: filled from #name, if still empty, when #name changes.
+  if (target.id) {
+    document.querySelectorAll(`[data-slug-from="#${CSS.escape(target.id)}"]`).forEach((slug) => {
+      if (slug.value === "") slug.value = slugify(target.value)
+    })
+  }
+})
+
+function slugify(text) {
+  return text.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+}
+
+// <tag data-show-when="#field">: shown only while #field is checked (a check
+// box) or, for other fields, while its value equals data-show-value; with no
+// data-show-value, while it has any value.
+function updateDependents(field) {
+  document.querySelectorAll(`[data-show-when="#${CSS.escape(field.id)}"]`).forEach((element) => {
+    let visible
+    if (field.type === "checkbox" || field.type === "radio") {
+      visible = field.checked
+    } else if (element.hasAttribute("data-show-value")) {
+      visible = field.value === element.dataset.showValue
+    } else {
+      visible = field.value !== ""
+    }
+    element.hidden = !visible
+  })
+}
+
+// <select data-switch-next>: in the element after the select's parent (the
+// next table cell or column), only the children whose class names include
+// the selected value are shown.
+function switchNext(select) {
+  const panels = select.parentElement.nextElementSibling
+  if (!panels) return
+  for (const child of panels.children) {
+    child.hidden = !(select.value && child.classList.contains(select.value))
+  }
+}
+
+function initDependents(root) {
+  root.querySelectorAll("select[data-switch-next]").forEach(switchNext)
+
+  const ids = new Set()
+  root.querySelectorAll("[data-show-when]").forEach((element) => ids.add(element.dataset.showWhen))
+  ids.forEach((selector) => {
+    const field = document.querySelector(selector)
+    if (field) updateDependents(field)
+  })
+}
+
+document.addEventListener("click", (event) => {
+  // data-remove-row: hides the row (data-remove-row="selector", default "tr")
+  // and sets its _destroy field, for nested-attribute rows in a form.
+  const remover = event.target.closest("[data-remove-row]")
+  if (remover) {
+    event.preventDefault()
+    const row = remover.closest(remover.dataset.removeRow || "tr")
+    if (row) {
+      const destroy = row.querySelector("input.destroy, input[name$='[_destroy]']")
+      if (destroy) destroy.value = "true"
+      row.hidden = true
+    }
+  }
+
+  // data-restore-row="#row": shows that row again and clears its _destroy field.
+  const restorer = event.target.closest("[data-restore-row]")
+  if (restorer) {
+    event.preventDefault()
+    const row = document.querySelector(restorer.dataset.restoreRow)
+    if (row) {
+      const destroy = row.querySelector("input.destroy, input[name$='[_destroy]']")
+      if (destroy) destroy.value = "false"
+      row.hidden = false
+      row.querySelectorAll("select[data-switch-next]").forEach(switchNext)
+    }
+  }
+
 })
 
 // form.simple_form2: the submit button stays disabled until something changes.
@@ -56,7 +171,15 @@ function trackChanges(form) {
 
 function init() {
   enhance(document)
+  initDependents(document)
   document.querySelectorAll("form.simple_form2").forEach(trackChanges)
+
+  // [data-autoselect]: focus the field and select its text.
+  const autoselect = document.querySelector("[data-autoselect]")
+  if (autoselect) {
+    autoselect.focus()
+    autoselect.select?.()
+  }
 }
 
 if (document.readyState === "loading") {

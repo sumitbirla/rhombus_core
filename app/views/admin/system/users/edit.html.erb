@@ -4,17 +4,17 @@
 <%= render 'admin/shared/error_messages', object: @user %>
 
 <% if @user.persisted? %>
-  <ul class="nav nav-tabs" style="margin-bottom: 20px;">
-    <li class="active"><a href="#">Edit</a></li>
-    <li><%= link_to "Extra Properties", extra_properties_admin_system_user_path(@user) %></li>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Edit</a></li>
+    <li class="nav-item"><%= link_to "Extra Properties", extra_properties_admin_system_user_path(@user), class: "nav-link" %></li>
   </ul>
 <% end %>
 
-<%= simple_form_for [:admin, :system, @user] do |f| %>
+<%= simple_form_for [:admin, :system, @user], html: { class: "row" } do |f| %>
 
   <div class="col-md-6">
     <%= f.input :password_digest, as: :hidden %>
-    <%= f.input :name %>
+    <%= f.input :name, input_html: { data: { autoselect: (true unless @user.persisted?) } } %>
     <%= f.association :domain %>
     <%= f.association :role %>
     <%= f.input :tag_list, as: :tags %>
@@ -36,11 +36,11 @@
     <%= f.input :location %>
     <%= f.input :time_zone %>
 
-    <div class="form-group string optional password">
-      <label class="string optional col-sm-3 control-label" for="password">Password</label>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label text-sm-end" for="password">Password</label>
       <div class="col-sm-9">
-        <input class="string optional form-control" type="password" name="password" id="password"> (leave blank if not
-        updating)
+        <input class="form-control" type="password" name="password" id="password" autocomplete="new-password">
+        <div class="form-text">Leave blank to keep the current password.</div>
       </div>
     </div>
   </div>
@@ -72,20 +72,4 @@ end %>
     <li><%= link_to @user.name, admin_system_user_path(@user) %></li>
     <li class="active">edit</li>
   <% end %>
-<% end %>
-
-
-<% content_for :head do %>
-  <% unless @user.persisted? %>
-    <script>
-        $(document).ready(function () {
-            $("#user_name").select();
-        });
-    </script>
-  <% end %>
-  <script>
-    $(document).ready(function() {
-      $(".chosen-select").chosen({disable_search_threshold: 10});
-    });
-  </script>
 <% end %>

@@ -2,11 +2,13 @@
 
 <hr/>
 
-<%= simple_form_for([:admin, :system, @role], html: {class: 'form-inline'}) do |f| %>
-  <b>Name: </b><%= f.input_field :name %> &nbsp; &nbsp;
-  <b>Default? </b><%= f.input_field :default %> &nbsp; &nbsp;
-  <b>Super user? </b><%= f.input_field :super_user %><br>
-  <b>Landing page: </b><%= f.input_field :landing_page %>
+<%= simple_form_for([:admin, :system, @role], admin_layout: :vertical) do |f| %>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4"><%= f.input :name, wrapper_html: { class: "mb-0" } %></div>
+    <div class="col-md-5"><%= f.input :landing_page, wrapper_html: { class: "mb-0" } %></div>
+    <div class="col-auto"><%= f.input :default, label: "Default?", wrapper_html: { class: "mb-0" } %></div>
+    <div class="col-auto"><%= f.input :super_user, label: "Super user?", wrapper_html: { class: "mb-0" } %></div>
+  </div>
 
   <hr/>
   <%
@@ -25,7 +27,7 @@
         </table>
       <% end %>
       <h4><%= permission.section.titlecase %></h4>
-      <table class="table table-condensed table-bordered summary">
+      <table class="table table-sm table-bordered summary">
     <% end
 
        if permission.resource != prev_resource %>
@@ -37,7 +39,10 @@
         <td width="180"><%= permission.resource.titlecase %></td>
         <td>
     <% end %>
-    <input type="checkbox" name="permission_ids[]" value="<%= permission.id %>" <%= checked %> class="checkbox inline"> <%= permission.action %> &nbsp; &nbsp;  &nbsp; &nbsp;
+    <label class="form-check form-check-inline mb-0">
+      <input type="checkbox" name="permission_ids[]" value="<%= permission.id %>" <%= checked %> class="form-check-input">
+      <span class="form-check-label"><%= permission.action %></span>
+    </label>
   <%
     prev_section = permission.section
     prev_resource = permission.resource
@@ -46,7 +51,7 @@
   </tr>
   </table>
 
-  <div class="form-actions">
+  <div>
     <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
   </div>
 <% end %>
