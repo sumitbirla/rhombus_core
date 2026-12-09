@@ -6,27 +6,124 @@
   </ol>
 </nav>
 
-<div class="container-fluid pl-sm-5 pr-sm-5">
-  <h2><i class="fa fa-key"></i> Edit Passkey</h2>
+<% c = @webauthn_credential %>
+<div class="container-fluid px-sm-5 passkey-edit">
+  <h2><i class="fa fa-key"></i> <%= c.nickname.presence || "Passkey" %></h2>
   <hr/>
 
-
-  <%= simple_form_for [:account, @webauthn_credential] do |f| %>
-    <table class="table table-bordered table-condensed summary">
-      <%= obj_property @webauthn_credential, :credential_id %>
-      <%= obj_property @webauthn_credential, :rp_id %>
-      <%= obj_property @webauthn_credential, :created_at %>
-      <%= obj_property @webauthn_credential, :updated_at %>
-      <%= obj_property @webauthn_credential, :last_used %>
-    </table>
-
+  <%= simple_form_for [:account, c] do |f| %>
     <%= render 'admin/shared/error_messages', object: f.object %>
-    <%= f.input :nickname %>
-    <%= button_tag "Save changes", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ...".html_safe} %>
+
+    <div class="row">
+      <div class="col-lg-5 mb-4">
+        <div class="card mb-3">
+          <div class="card-header">Name</div>
+          <div class="card-body">
+            <%= f.input :nickname, label: "Nickname", wrapper_html: { class: "mb-0" } %>
+          </div>
+        </div>
+        <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fas fa-spinner fa-spin'></i> Saving…".html_safe } %>
+        <%= link_to "Cancel", "/account/passkeys", class: "btn btn-outline-secondary" %>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card mb-4">
+          <div class="card-header">Details</div>
+          <table class="table table-sm passkey-details mb-0">
+            <tbody>
+              <tr>
+                <th scope="row">Authenticator</th>
+                <td>
+                  <% if c.authenticator_type %>
+                    <%= c.authenticator_type.name %>
+                  <% else %>
+                    <span class="text-muted">Unknown</span>
+                  <% end %>
+                  <% if c.aaguid.present? %>
+                    <div class="passkey-mono small text-muted"><%= c.aaguid %></div>
+                  <% end %>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Checks</th>
+                <td>
+                  <% { "User present" => c.user_present, "User verified" => c.user_verified }.each do |label, ok| %>
+                    <span class="badge badge-pill <%= ok ? "badge-success" : "badge-secondary" %> mr-1">
+                      <i class="fas <%= ok ? "fa-check" : "fa-times" %>"></i> <%= label %>
+                    </span>
+                  <% end %>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Sign count</th>
+                <td><%= number_with_delimiter(c.sign_count) %></td>
+              </tr>
+              <tr>
+                <th scope="row">Last used</th>
+                <td><%= c.last_used ? systime(c.last_used) : content_tag(:span, "Never", class: "text-muted") %></td>
+              </tr>
+              <tr>
+                <th scope="row">Created</th>
+                <td><%= systime(c.created_at) %></td>
+              </tr>
+              <tr>
+                <th scope="row">Updated</th>
+                <td><%= systime(c.updated_at) %></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">Credential</div>
+          <table class="table table-sm passkey-details mb-0">
+            <tbody>
+              <tr>
+                <th scope="row">Credential ID</th>
+                <td class="passkey-mono passkey-break"><%= c.credential_id %></td>
+              </tr>
+              <tr>
+                <th scope="row">RP ID</th>
+                <td class="passkey-mono"><%= c.rp_id %></td>
+              </tr>
+              <tr>
+                <th scope="row">Public key</th>
+                <td>
+                  <%= c.public_key_summary || content_tag(:span, "Could not decode", class: "text-muted") %>
+                  <div class="passkey-mono small text-muted" title="SHA-256 of the stored key (first 128 bits)"><%= c.public_key_fingerprint %></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   <% end %>
 </div>
 
 
 <% content_for :title do %>
   Edit Passkey
+<% end %>
+
+<% content_for :head do %>
+  <style>
+    .passkey-edit .card > .table th,
+    .passkey-edit .card > .table td { padding: 0.5rem 0.75rem; vertical-align: top; }
+    .passkey-edit .card > .table tr:first-child > * { border-top: 0; }
+    .passkey-edit .passkey-details { table-layout: fixed; }
+    .passkey-edit .passkey-details th {
+      width: 9.5rem;
+      padding-top: 0.6rem;
+      text-align: right;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6c757d;
+      background-color: #f8f9fa;
+      white-space: nowrap;
+    }
+    .passkey-edit .passkey-mono { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; }
+    .passkey-edit .passkey-break { overflow-wrap: anywhere; word-break: break-all; }
+  </style>
 <% end %>
