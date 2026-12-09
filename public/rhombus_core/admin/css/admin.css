@@ -870,3 +870,4 @@ form.categories li { margin: 5px; }
 .admin-secret[open] > summary { display: none; }
 .admin-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .admin-main td.admin-printer-name { max-width: 22rem; }
+.admin-main td.admin-event-data { max-width: 24rem; }
