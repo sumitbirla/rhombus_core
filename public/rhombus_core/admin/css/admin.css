@@ -641,7 +641,7 @@ form.categories li { margin: 5px; }
 .admin-main .card > .table,
 .admin-main .card > .table-responsive > .table,
 .admin-main .table .table {
-  border: 0;
+  border-width: 0; /* not `border: 0`, which resets the colour that row lines inherit */
   border-radius: 0;
 }
 
@@ -833,3 +833,11 @@ form.categories li { margin: 5px; }
 /* Compact timestamps (systime_short): one line, full time on hover. */
 .admin-time { white-space: nowrap; }
 .admin-time[title] { cursor: help; text-decoration: none; }
+
+/* Read-only detail cards beside an edit form: fixed label column, values top-aligned. */
+.admin-main table.admin-details { table-layout: fixed; }
+.admin-main table.admin-details > tbody > tr > td { padding: 0.5rem 0.75rem; vertical-align: top; }
+.admin-main table.admin-details > tbody > tr > td:nth-child(1) { width: 9.5rem; padding-top: 0.6rem; }
+.admin-main table.admin-details > tbody > tr:last-child > td { border-bottom: 0; }
+.admin-mono { font-family: var(--bs-font-monospace); font-size: 0.8125rem; }
+.admin-break { overflow-wrap: anywhere; }
