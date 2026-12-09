@@ -1,13 +1,14 @@
 // Replaces the jQuery tablesorter plugin. <table data-sortable>: clicking a
 // header sorts the body rows by that column; clicking again reverses it.
 // Numbers (with $ , % stripped) sort as numbers, everything else as text.
-// A cell can give its own sort key in data-sort-value; a header marked
-// data-sortable="false" is left alone.
+// A cell can give its own sort key in data-sort-value, or hold a
+// <time datetime>; a header marked data-sortable="false" is left alone.
 
 function cellValue(row, index) {
   const cell = row.cells[index]
   if (!cell) return ""
-  return cell.dataset.sortValue ?? cell.textContent.trim()
+  // A <time datetime> (the systime_short helper) sorts by its real time.
+  return cell.dataset.sortValue ?? cell.querySelector("time[datetime]")?.getAttribute("datetime") ?? cell.textContent.trim()
 }
 
 function asNumber(text) {

@@ -13,6 +13,7 @@ class Admin::BaseController < ActionController::Base
   helper_method :current_user
   helper_method :systime
   helper_method :sysdate
+  helper_method :systime_short
   helper_method :sort_column, :sort_direction
 
   rescue_from Pundit::NotAuthorizedError do |e|
@@ -69,6 +70,25 @@ class Admin::BaseController < ActionController::Base
 
   def sysdate(time)
     time.in_time_zone(sys_time_zone).strftime("%Y-%m-%d").html_safe
+  end
+
+  # A compact timestamp for table cells, in the system time zone:
+  #   today          1:12 PM
+  #   this year      Nov 20, 1:12 PM
+  #   other years    Mar 12, 2025
+  # as <time datetime="(UTC ISO 8601)" title="2026-11-20 1:12 PM EST">, so
+  # hovering shows the full time and sortable tables sort by the real time.
+  # Detail pages keep systime's full form.
+  def systime_short(time)
+    return "" if time.nil?
+    t = time.in_time_zone(sys_time_zone)
+    now = Time.current.in_time_zone(sys_time_zone)
+    text =
+      if t.to_date == now.to_date then t.strftime("%-l:%M %p")
+      elsif t.year == now.year then t.strftime("%b %-d, %-l:%M %p")
+      else t.strftime("%b %-d, %Y")
+      end
+    helpers.tag.time(text, datetime: t.utc.iso8601, title: t.strftime("%Y-%m-%d %-l:%M %p %Z"), class: "admin-time")
   end
 
   # set default pagination parameters

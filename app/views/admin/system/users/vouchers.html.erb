@@ -28,7 +28,7 @@
           n/a
         <% end %>
       </td>
-      <td><%= systime uv.created_at %></td>
+      <td><%= systime_short uv.created_at %></td>
       <td><%= number_to_currency(uv.amount) %></td>
       <td>
         <% unless uv.order_id.nil? %>

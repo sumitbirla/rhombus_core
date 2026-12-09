@@ -239,7 +239,7 @@
         <td><%= link_to loc.name, admin_cms_location_path(loc) %></td>
         <td><%= loc.to_text(newline: ", ", skip_country: true) %></td>
         <td><%= loc.country %></td>
-        <td><%= systime loc.created_at %></td>
+        <td><%= systime_short loc.created_at %></td>
       </tr>
     <% end %>
   </table>
@@ -267,7 +267,7 @@
         <td><%= pm.expiration_month %> / <%= pm.expiration_year %></td>
         <td>
           <% if pm.last_transaction_date %>
-            <%= systime pm.last_transaction_date %>
+            <%= systime_short pm.last_transaction_date %>
           <% else %>
             -
           <% end %>
@@ -397,7 +397,7 @@
     <% vm_messages.each do |msg|
       user = msg.username + '@' + msg.domain %>
       <tr>
-        <td style="color: #666;" nowrap><%= Time.at(msg.created_epoch).strftime("%D %l:%M %P") %></td>
+        <td style="color: #666;" nowrap><%= systime_short(Time.at(msg.created_epoch)) %></td>
         <td><%= user %></td>
         <td><%= msg.cid_name %> <<%= msg.cid_number %>></td>
         <td><%= msg.in_folder %></td>
@@ -430,7 +430,7 @@
     </tr>
     <% cdr_list.each do |cdr| %>
       <tr>
-        <td style="color: #666;" nowrap><%= cdr.start_time.strftime("%D %l:%M %P") %></td>
+        <td style="color: #666;" nowrap><%= systime_short(cdr.start_time) %></td>
         <td><%= number_to_phone cdr.sip_from_user, area_code: true %></td>
         <td><%= number_to_phone cdr.sip_req_user, area_code: true %></td>
         <td><%= Time.at(cdr.duration).utc.strftime("%k:%M:%S") %></td>

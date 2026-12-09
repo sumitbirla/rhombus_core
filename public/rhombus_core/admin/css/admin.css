@@ -805,3 +805,7 @@ form.categories li { margin: 5px; }
 .admin-permissions > h3:first-child { margin-top: 0 !important; }
 .admin-permissions .table:last-child { margin-bottom: 0; }
 .admin-main .table.admin-wrap td { overflow-wrap: anywhere; }
+
+/* Compact timestamps (systime_short): one line, full time on hover. */
+.admin-time { white-space: nowrap; }
+.admin-time[title] { cursor: help; text-decoration: none; }

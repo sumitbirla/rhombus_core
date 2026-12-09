@@ -1,5 +1,5 @@
 <tr>
-  <td><%= systime log.timestamp %></td>
+  <td><%= systime_short log.timestamp %></td>
   <td>
     <% unless log.user.nil? %>
       <%= link_to log.user, admin_system_user_path(log.user, q: 'logs') %>

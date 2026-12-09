@@ -33,7 +33,7 @@
       <td><%= affiliate.contact_person %></td>
       <td><%= affiliate.phone %></td>
       <td><%= affiliate.city %>, <%= affiliate.state %></td>
-      <td><%= systime affiliate.created_at unless affiliate.created_at.nil? %></td>
+      <td><%= systime_short affiliate.created_at unless affiliate.created_at.nil? %></td>
       <td class="actions">
         <%= link_to "edit", edit_admin_system_affiliate_path(affiliate) %> &nbsp;
         <%= link_to "delete", {action: "destroy", id: affiliate.id}, method: :delete, data: {confirm: "Are you sure?"} %>
