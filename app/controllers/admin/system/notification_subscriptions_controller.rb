@@ -2,7 +2,7 @@ class Admin::System::NotificationSubscriptionsController < Admin::BaseController
 
   def index
     authorize NotificationSubscription.new
-    @notification_subscriptions = NotificationSubscription.order(created_at: :desc)
+    @notification_subscriptions = NotificationSubscription.order(id: :desc) # the table has no timestamps
                                                           .includes(:user, :event_type, [user: :affiliate])
                                                           .paginate(page: params[:page], per_page: @per_page)
 
