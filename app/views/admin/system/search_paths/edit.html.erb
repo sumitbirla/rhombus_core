@@ -1,17 +1,24 @@
-<h2><i class="fa fa-search"></i> Short Code: <%= @search_path.short_code %></h2>
+<h2><i class="fa fa-search"></i> <%= @search_path.short_code.present? ? "Short code: #{@search_path.short_code}" : "New search path" %></h2>
 <hr/>
-<%= simple_form_for [:admin, :system, @search_path] do |f| %>
 
+<%= simple_form_for [:admin, :system, @search_path], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :short_code, input_html: {class: 'short'} %>
-  <%= f.input :url %>
-  <%= f.input :description, as: :text %>
+  <div class="card mb-4">
+    <div class="card-header">Search path</div>
+    <div class="card-body row g-3">
+      <%= f.input :short_code, wrapper_html: { class: "col-md-4 mb-0" } %>
+      <%= f.input :url, label: "URL", wrapper_html: { class: "col-md-8 mb-0" } %>
+      <%= f.input :description, as: :text, input_html: { rows: 3 }, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_search_paths_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
-
 
 
 <% content_for :title do %>

@@ -799,5 +799,9 @@ form.categories li { margin: 5px; }
 .admin-account-rename > summary::-webkit-details-marker { display: none; }
 .admin-account-rename[open] > summary { display: none; }
 
-/* Card-based edit forms (admin/system/users/edit) */
+/* Card-based edit forms (admin/system/*/edit): labels above fields, grouped in cards. */
 .admin-main form.admin-edit { max-width: 76rem; }
+.admin-main form.admin-edit.admin-edit-narrow { max-width: 48rem; }
+.admin-permissions > h3:first-child { margin-top: 0 !important; }
+.admin-permissions .table:last-child { margin-bottom: 0; }
+.admin-main .table.admin-wrap td { overflow-wrap: anywhere; }

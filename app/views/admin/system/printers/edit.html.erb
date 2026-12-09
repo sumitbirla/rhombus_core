@@ -1,32 +1,31 @@
 <h2><i class="fa fa-print"></i> <%= @printer.name %></h2>
 <hr/>
 
-<div class="alert alert-info">
-  Printer URL's examples:<br><br>
-  <i>
-    ipp://hostname:631/printers/my_printer<br>
-    lpd://hostname:515/LPT1<br>
-    socket://hostname:9100<br>
-  </i>
-</div>
-
-<%= simple_form_for [:admin, :system, @printer] do |f| %>
-
+<%= simple_form_for [:admin, :system, @printer], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
-  <%= f.input :name %>
-  <%= f.input :model %>
-  <%= f.input :url %>
-  <%= f.input :preferred_format %>
-  <%= f.input :location %>
-  <%= f.input :print_count %>
-  <%= f.input :tag_list, as: :tags %>
-  <%= button_tag "Save changes", class: "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ...".html_safe} %>
 
+  <div class="card mb-4">
+    <div class="card-header">Printer</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <% if f.object.has_attribute?(:model) %><%# not every app's table has it %>
+        <%= f.input :model, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <% end %>
+      <%= f.input :url, label: "URL", wrapper_html: { class: "col-12 mb-0" },
+                  hint: "For example ipp://hostname:631/printers/my_printer, lpd://hostname:515/LPT1 or socket://hostname:9100" %>
+      <%= f.input :preferred_format, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :location, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :print_count, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :tag_list, as: :tags, label: "Tags", wrapper_html: { class: "col-md-6 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_printers_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
-
-
-
-
 
 
 <% content_for :title do %>

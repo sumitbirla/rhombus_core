@@ -9,76 +9,104 @@
   </ul>
 <% end %>
 
-<%= simple_form_for [:admin, :system, @affiliate] do |f| %>
-
+<%= simple_form_for [:admin, :system, @affiliate], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
   <input type="hidden" name="c" value="<%= params[:c] %>">
-
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <div class="row">
-    <div class="col-md-6">
-      <%= f.input :name, input_html: { data: { autoselect: (true unless @affiliate.persisted?) } } %>
-      <%= f.input :slug %>
-      <%= f.input :code %>
-      <%= f.input :tag_list, as: :tags %>
-      <%= f.input :contact_person %>
-      <%= f.input :street1 %>
-      <%= f.input :street2 %>
-      <%= f.input :city %>
-      <%= f.input :state %>
-      <%= f.input :zip %>
-      <%= f.input :country %>
-      <%= f.input :phone %>
-      <%= f.input :fax %>
-      <%= f.input :email %>
-      <%= f.input :website %>
-      <%= f.input :api_key %>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card mb-4">
+        <div class="card-header">Company</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, input_html: { data: { autoselect: (true unless @affiliate.persisted?) } }, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :contact_person, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :slug, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :code, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :tag_list, as: :tags, label: "Tags", wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Address</div>
+        <div class="card-body row g-3">
+          <%= f.input :street1, label: "Street", wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :street2, label: "Street (line 2)", wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :city, wrapper_html: { class: "col-md-5 mb-0" } %>
+          <%= f.input :state, wrapper_html: { class: "col-md-3 mb-0" } %>
+          <%= f.input :zip, label: "ZIP", wrapper_html: { class: "col-md-4 mb-0" } %>
+          <%= f.input :country, wrapper_html: { class: "col-md-6 mb-0" } %>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Contact</div>
+        <div class="card-body row g-3">
+          <%= f.input :phone, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :fax, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :email, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :website, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :api_key, label: "API key", wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
     </div>
 
-    <div class="col-md-6">
-
-      <div class="card mb-3 options-panel">
+    <div class="col-lg-5">
+      <div class="card mb-4 options-panel">
         <div class="card-header">Options</div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-md-6"><%= f.input :featured, label: "Featured", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :active, label: "Active", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :free_shipping, label: "Free Shipping", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :tax_exempt, label: "Tax Exempt", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :disable_invoicing, label: "Disable Invoicing", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :enable_edi, label: "Enable EDI", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :tracks_inventory, label: "Tracks Inventory", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-            <div class="col-md-6"><%= f.input :requires_approval, label: "Requires Approval", wrapper: :admin_vertical_boolean, wrapper_html: { class: "mb-1" } %></div>
-          </div>
+        <div class="card-body row g-2">
+          <div class="col-md-6"><%= f.input :featured, label: "Featured", wrapper_html: { class: "mb-0" } %></div>
+          <div class="col-md-6"><%= f.input :active, label: "Active", wrapper_html: { class: "mb-0" } %></div>
+          <div class="col-md-6"><%= f.input :free_shipping, label: "Free shipping", wrapper_html: { class: "mb-0" } %></div>
+          <div class="col-md-6"><%= f.input :tax_exempt, label: "Tax exempt", wrapper_html: { class: "mb-0" } %></div>
+          <div class="col-md-6"><%= f.input :disable_invoicing, label: "Disable invoicing", wrapper_html: { class: "mb-0" } %></div>
+          <div class="col-md-6"><%= f.input :enable_edi, label: "Enable EDI", wrapper_html: { class: "mb-0" } %></div>
+          <% if f.object.has_attribute?(:tracks_inventory) %><%# not every app's table has it %>
+            <div class="col-md-6"><%= f.input :tracks_inventory, label: "Tracks inventory", wrapper_html: { class: "mb-0" } %></div>
+          <% end %>
+          <div class="col-md-6"><%= f.input :requires_approval, label: "Requires approval", wrapper_html: { class: "mb-0" } %></div>
         </div>
       </div>
 
-      <div class="card mb-3 border-success-subtle card-success options-panel">
+      <div class="card mb-4 options-panel">
         <div class="card-header">Billing</div>
-        <div class="card-body">
-          <%= f.input :transaction_fee %>
-          <%= f.input :transaction_percent %>
-          <%= f.input :discount_percent %>
-          <%= f.input :markup_percent %>
-          <%= f.input :payment_terms %>
-          <%= f.input :tax_id, label: "Tax ID", wrapper_html: { class: "mb-0" } %>
+        <div class="card-body row g-3">
+          <%= f.input :transaction_fee, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :transaction_percent, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :discount_percent, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :markup_percent, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :payment_terms, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :tax_id, label: "Tax ID", wrapper_html: { class: "col-md-6 mb-0" } %>
         </div>
       </div>
 
-      <%= ckfinder_input(@affiliate, "logo") %>
-    </div>
-
-    <div class="col-md-12 mt-3">
-      <h4>Short Description</h4>
-      <%= f.input_field :summary, class: "form-control text", rows: 3 %>
-      <br>
-      <h4>Long Description</h4>
-      <%= ckeditor_input_field(@affiliate, "description") %>
-      <br>
-      <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+      <div class="card mb-4">
+        <div class="card-header">Logo</div>
+        <div class="card-body">
+          <%= ckfinder_input(@affiliate, "logo", layout: :vertical, label: "Image", class: "mb-0") %>
+        </div>
+      </div>
     </div>
   </div>
 
+  <div class="card mb-4">
+    <div class="card-header">Description</div>
+    <div class="card-body">
+      <div class="mb-3">
+        <%= f.label :summary, "Short description", class: "form-label" %>
+        <%= f.input_field :summary, as: :text, class: "form-control", rows: 3 %>
+      </div>
+      <div>
+        <label class="form-label" for="affiliate_description">Long description</label>
+        <%= ckeditor_input_field(@affiliate, "description") %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", (@affiliate.persisted? ? admin_system_affiliate_path(@affiliate) : admin_system_affiliates_path), class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 

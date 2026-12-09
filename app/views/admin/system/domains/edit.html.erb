@@ -1,18 +1,25 @@
 <h2><i class="fa fa-globe"></i> <%= @domain.name %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :system, @domain] do |f| %>
-
+<%= simple_form_for [:admin, :system, @domain], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
-  <%= f.input :name %>
-  <%= f.input :url %>
-  <%= f.input :data1 %>
-  <%= f.input :data2 %>
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
 
+  <div class="card mb-4">
+    <div class="card-header">Domain</div>
+    <div class="card-body row g-3">
+      <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :url, label: "URL", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :data1, label: "Data 1", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :data2, label: "Data 2", wrapper_html: { class: "col-md-6 mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_domains_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
-
-
 
 
 <% content_for :title do %>

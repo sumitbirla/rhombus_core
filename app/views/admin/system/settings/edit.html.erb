@@ -1,18 +1,25 @@
 <h2><i class="fa fa-check-square-o"></i> <%= @setting.section %>: <%= @setting.key %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :system, @setting] do |f| %>
-
+<%= simple_form_for [:admin, :system, @setting], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.input :section %>
-  <%= f.input :key %>
-  <%= f.input :value %>
-  <%= f.input :value_type, as: :select, collection: ['string', 'number', 'boolean'] %>
-  <%= f.input :description, as: :text, input_html: {rows: 10} %>
+  <div class="card mb-4">
+    <div class="card-header">Setting</div>
+    <div class="card-body row g-3">
+      <%= f.input :section, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :key, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :value, wrapper_html: { class: "col-md-8 mb-0" } %>
+      <%= f.input :value_type, as: :select, collection: ['string', 'number', 'boolean'], wrapper_html: { class: "col-md-4 mb-0" } %>
+      <%= f.input :description, as: :text, input_html: { rows: 6 }, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
-
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_settings_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 

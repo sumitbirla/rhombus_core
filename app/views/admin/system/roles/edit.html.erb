@@ -2,15 +2,22 @@
 
 <hr/>
 
-<%= simple_form_for([:admin, :system, @role], admin_layout: :vertical) do |f| %>
-  <div class="row g-3 align-items-end">
-    <div class="col-md-4"><%= f.input :name, wrapper_html: { class: "mb-0" } %></div>
-    <div class="col-md-5"><%= f.input :landing_page, wrapper_html: { class: "mb-0" } %></div>
-    <div class="col-auto"><%= f.input :default, label: "Default?", wrapper_html: { class: "mb-0" } %></div>
-    <div class="col-auto"><%= f.input :super_user, label: "Super user?", wrapper_html: { class: "mb-0" } %></div>
+<%= simple_form_for([:admin, :system, @role], admin_layout: :vertical, html: { class: "admin-edit" }) do |f| %>
+  <%= render 'admin/shared/error_messages', object: f.object %>
+
+  <div class="card mb-4">
+    <div class="card-header">Role</div>
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-md-4"><%= f.input :name, wrapper_html: { class: "mb-0" } %></div>
+      <div class="col-md-5"><%= f.input :landing_page, wrapper_html: { class: "mb-0" }, placeholder: "Blank for the dashboard" %></div>
+      <div class="col-auto"><%= f.input :default, label: "Default", wrapper_html: { class: "mb-0" } %></div>
+      <div class="col-auto"><%= f.input :super_user, label: "Super user", wrapper_html: { class: "mb-0" } %></div>
+    </div>
   </div>
 
-  <hr/>
+  <div class="card mb-4">
+    <div class="card-header">Permissions</div>
+    <div class="card-body admin-permissions">
   <%
     prev_section = ''
     prev_resource = ''
@@ -26,8 +33,8 @@
       <% if prev_section != '' %>
         </table>
       <% end %>
-      <h4><%= permission.section.titlecase %></h4>
-      <table class="table table-sm table-bordered summary">
+      <h3 class="h6 mt-3"><%= permission.section.titlecase %></h3>
+      <table class="table table-sm summary">
     <% end
 
        if permission.resource != prev_resource %>
@@ -50,9 +57,13 @@
   </td>
   </tr>
   </table>
+    </div>
+  </div>
 
-  <div>
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_roles_path, class: "btn btn-outline-secondary" %>
   </div>
 <% end %>
 

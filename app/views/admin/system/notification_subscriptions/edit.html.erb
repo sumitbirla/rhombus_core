@@ -1,20 +1,34 @@
-<h2><i class="fa fa-bell"></i> New Notification Subscription</h2>
+<h2><i class="fa fa-bell"></i> <%= @notification_subscription.persisted? ? "Notification subscription" : "New notification subscription" %></h2>
 <hr/>
-<%= simple_form_for [:admin, :system, @notification_subscription] do |f| %>
+
+<%= simple_form_for [:admin, :system, @notification_subscription], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
   <%= hidden_field_tag :ret, params[:ret] %>
 
-  <%= f.association :user, input_html: { class: 'chosen-select' } %>
-  <%= f.association :event_type%>
-  <%= f.input :email %>
-  <%= f.input :sms %>
-  <%= f.input :web_push %>
-  <%= f.input :mobile_push %>
-  <%= f.input :slack %>
+  <div class="card mb-4">
+    <div class="card-header">Subscription</div>
+    <div class="card-body row g-3">
+      <%= f.association :user, input_html: { class: 'chosen-select' }, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.association :event_type, wrapper_html: { class: "col-md-6 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes",
-                 :class => "btn btn-primary",
-                 data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="card mb-4">
+    <div class="card-header">Send by</div>
+    <div class="card-body d-flex flex-wrap gap-4">
+      <%= f.input :email, wrapper_html: { class: "mb-0" } %>
+      <%= f.input :sms, label: "SMS", wrapper_html: { class: "mb-0" } %>
+      <%= f.input :web_push, wrapper_html: { class: "mb-0" } %>
+      <%= f.input :mobile_push, wrapper_html: { class: "mb-0" } %>
+      <%= f.input :slack, wrapper_html: { class: "mb-0" } %>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", params[:ret].presence || admin_system_notification_subscriptions_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
 
 

@@ -1,17 +1,25 @@
-<h2><i class="fa fa-bell"></i> New Event</h2>
+<h2><i class="fa fa-bell"></i> <%= @event.persisted? ? "Event #{@event.id}" : "New event" %></h2>
 <hr/>
-<%= simple_form_for [:admin, :system, @event] do |f| %>
+
+<%= simple_form_for [:admin, :system, @event], admin_layout: :vertical, html: { class: "admin-edit admin-edit-narrow" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
 
-  <%= f.association :event_type%>
-  <%= f.input :expires, as: :datetimepicker %>
-  <%= f.input :processed_at, as: :datetimepicker %>
-  <%= f.input :json_data %>
+  <div class="card mb-4">
+    <div class="card-header">Event</div>
+    <div class="card-body row g-3">
+      <%= f.association :event_type, wrapper_html: { class: "col-12 mb-0" } %>
+      <%= f.input :expires, as: :datetimepicker, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :processed_at, as: :datetimepicker, wrapper_html: { class: "col-md-6 mb-0" } %>
+      <%= f.input :json_data, label: "JSON data", as: :text, input_html: { rows: 6, class: "font-monospace" }, wrapper_html: { class: "col-12 mb-0" } %>
+    </div>
+  </div>
 
-  <%= button_tag "Save changes", :class => "btn btn-primary",
-                 data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_events_path, class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
-
 
 
 <% content_for :title do %>

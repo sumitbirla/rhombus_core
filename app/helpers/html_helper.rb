@@ -119,16 +119,23 @@ module HtmlHelper
       preview = tag.img(src: cdn_image_url(value, 200, 120, 0), class: "d-block mb-2")
     end
 
+    field = preview.html_safe +
+      tag.div(class: "input-group") do
+        text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control") +
+          button_tag("Browse server", type: "button", class: "btn btn-outline-secondary",
+                     data: { file_popup: element_id })
+      end
+    label = options[:label] || attr_name.to_s.humanize
+
+    # layout: :vertical puts the label above the field, as in admin_layout: :vertical forms.
+    if options[:layout] == :vertical
+      return tag.div(class: "mb-3 #{element_id} #{options[:class]}") do
+        label_tag(element_id, label, class: "form-label") + field
+      end
+    end
+
     tag.div(class: "row mb-3 #{element_id}") do
-      label_tag(element_id, attr_name.to_s.humanize, class: "col-sm-3 col-form-label text-sm-end") +
-        tag.div(class: "col-sm-9") do
-          preview.html_safe +
-            tag.div(class: "input-group") do
-              text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control") +
-                button_tag("Browse server", type: "button", class: "btn btn-outline-secondary",
-                           data: { file_popup: element_id })
-            end
-        end
+      label_tag(element_id, label, class: "col-sm-3 col-form-label text-sm-end") + tag.div(field, class: "col-sm-9")
     end
   end
 
@@ -138,11 +145,18 @@ module HtmlHelper
     obj_name = obj.class.name.underscore
     element_id = "#{obj_name}_#{attr_name}"
 
+    label = options[:label] || attr_name.to_s.titlecase
+    field = rich_text_field("#{obj_name}[#{attr_name}]", element_id, obj.send(attr_name))
+
+    # layout: :vertical puts the label above the editor.
+    if options[:layout] == :vertical
+      return tag.div(class: "mb-3 #{element_id} #{options[:class]}") do
+        label_tag(element_id, label, class: "form-label") + field
+      end
+    end
+
     tag.div(class: "row mb-3 #{element_id}") do
-      label_tag(element_id, options[:label] || attr_name.to_s.titlecase, class: "col-sm-3 col-form-label text-sm-end") +
-        tag.div(class: "col-sm-9") do
-          rich_text_field("#{obj_name}[#{attr_name}]", element_id, obj.send(attr_name))
-        end
+      label_tag(element_id, label, class: "col-sm-3 col-form-label text-sm-end") + tag.div(field, class: "col-sm-9")
     end
   end
 

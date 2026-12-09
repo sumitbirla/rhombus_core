@@ -1,40 +1,54 @@
-<h2><%= @category.name %></h2>
+<h2><i class="fa fa-folder-tree"></i> <%= @category.name.presence || "New category" %></h2>
 <hr/>
 
-<%= simple_form_for [:admin, :system, @category] do |f| %>
-
+<%= simple_form_for [:admin, :system, @category], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
   <%= render 'admin/shared/error_messages', object: f.object %>
-  <div class="row">
+  <%= f.hidden_field :entity_type, value: @category.entity_type %>
 
-    <div class="col-md-8">
-      <%= f.hidden_field :entity_type, value: @category.entity_type %>
-      <%= f.association :parent, collection: Category.select("id, name").where(entity_type: @category.entity_type, parent_id: nil) %>
-      <%= f.input :name %>
-      <%= f.input :code %>
-      <%= f.input :slug, input_html: { data: { slug_from: "#category_name" } } %>
-      <%= f.input :sort %>
-      <%= f.input :hidden %>
-      <%= ckfinder_input @category, "image_path", preview: false %>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-header">Category</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.association :parent, collection: Category.select("id, name").where(entity_type: @category.entity_type, parent_id: nil), wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :code, wrapper_html: { class: "col-md-4 mb-0" } %>
+          <%= f.input :slug, input_html: { data: { slug_from: "#category_name" } }, wrapper_html: { class: "col-md-5 mb-0" } %>
+          <%= f.input :sort, wrapper_html: { class: "col-md-3 mb-0" } %>
+          <%= ckfinder_input @category, "image_path", preview: false, layout: :vertical, label: "Image", class: "col-12 mb-0" %>
+          <%= f.input :hidden, wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
     </div>
 
-
-    <div class="col-md-4">
-      <% unless @category.image_path.blank? %>
-        <img src="<%= cdn_image_url @category.image_path, 400, 300, 0 %>" alt="image" class="img-fluid"/>
-      <% else %>
-        <img src="https://cdn5.io/rhombus/img/default.jpg" alt="image" class="img-fluid"/>
-      <% end %>
+    <div class="col-lg-4">
+      <div class="card mb-4">
+        <div class="card-header">Image</div>
+        <div class="card-body">
+          <% unless @category.image_path.blank? %>
+            <img src="<%= cdn_image_url @category.image_path, 400, 300, 0 %>" alt="" class="img-fluid rounded"/>
+          <% else %>
+            <img src="https://cdn5.io/rhombus/img/default.jpg" alt="" class="img-fluid rounded"/>
+          <% end %>
+        </div>
+      </div>
     </div>
-
   </div>
 
-  <%= ckeditor_input @category, "desc1", label: "Description 1" %>
+  <div class="card mb-4">
+    <div class="card-header">Descriptions</div>
+    <div class="card-body">
+      <%= ckeditor_input @category, "desc1", label: "Description 1", layout: :vertical %>
+      <%= ckeditor_input @category, "desc2", label: "Description 2", layout: :vertical, class: "mb-0" %>
+    </div>
+  </div>
 
-  <%= ckeditor_input @category, "desc2", label: "Description 2" %>
-
-  <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="d-flex gap-2">
+    <%= button_tag "Save changes", class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", admin_system_categories_path(type: @category.entity_type), class: "btn btn-outline-secondary" %>
+  </div>
 <% end %>
-
 
 
 <% content_for :title do %>
