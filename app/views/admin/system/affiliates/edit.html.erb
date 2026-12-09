@@ -60,7 +60,7 @@
           <div class="col-md-6"><%= f.input :tax_exempt, label: "Tax exempt", wrapper_html: { class: "mb-0" } %></div>
           <div class="col-md-6"><%= f.input :disable_invoicing, label: "Disable invoicing", wrapper_html: { class: "mb-0" } %></div>
           <div class="col-md-6"><%= f.input :enable_edi, label: "Enable EDI", wrapper_html: { class: "mb-0" } %></div>
-          <% if f.object.has_attribute?(:tracks_inventory) %><%# not every app's table has it %>
+          <% if f.object.has_attribute?(:tracks_inventory) %><%# the column comes from rhombus_store %>
             <div class="col-md-6"><%= f.input :tracks_inventory, label: "Tracks inventory", wrapper_html: { class: "mb-0" } %></div>
           <% end %>
           <div class="col-md-6"><%= f.input :requires_approval, label: "Requires approval", wrapper_html: { class: "mb-0" } %></div>
