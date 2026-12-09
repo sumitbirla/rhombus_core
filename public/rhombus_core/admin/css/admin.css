@@ -8,10 +8,10 @@
 [data-bs-theme="light"] {
   --admin-topbar-height: 3.5rem;
   --admin-sidebar-width: 15.5rem;
-  --admin-body-bg: #f4f6f9;
+  --admin-body-bg: #f6f7fb;
   --admin-surface: #ffffff;
   --admin-sidebar-bg: #ffffff;
-  --admin-sidebar-color: #4b5563;
+  --admin-sidebar-color: #475569;
   --admin-sidebar-hover-bg: #f1f3f7;
   --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.1);
   --admin-sidebar-active-color: var(--bs-primary);
@@ -36,7 +36,7 @@
   --admin-sidebar-color: #aeb4be;
   --admin-sidebar-hover-bg: #222731;
   --admin-sidebar-active-bg: rgba(var(--bs-primary-rgb), 0.2);
-  --admin-sidebar-active-color: #8bb9fe;
+  --admin-sidebar-active-color: #a5b4fc;
   --admin-highlight-row: #3a2326;
   --bs-body-bg: #12151a;
 }
@@ -603,11 +603,11 @@ form.categories li { margin: 5px; }
   --bs-btn-bg: var(--bs-primary);
   --bs-btn-border-color: var(--bs-primary);
   --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #0b5ed7;
-  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-hover-bg: var(--admin-accent-hover);
+  --bs-btn-hover-border-color: var(--admin-accent-hover);
   --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #0a58ca;
-  --bs-btn-active-border-color: #0a53be;
+  --bs-btn-active-bg: var(--admin-accent-active);
+  --bs-btn-active-border-color: var(--admin-accent-active);
 }
 
 /* Links: coloured, underlined only on hover. */
@@ -791,4 +791,98 @@ form.categories li { margin: 5px; }
   background-color: var(--admin-sidebar-active-bg);
   color: var(--admin-sidebar-active-color);
   font-weight: 600;
+}
+
+/* ========================================================= colour scheme */
+/* Slate neutrals with an indigo accent. Bootstrap is the precompiled CDN
+   build, so the accent is set through its CSS variables, here and on the
+   components that carry their own copy of the primary colour. */
+
+:root,
+[data-bs-theme="light"] {
+  --admin-accent: #4f46e5;
+  --admin-accent-hover: #4338ca;
+  --admin-accent-active: #3730a3;
+  --bs-primary: #4f46e5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-primary-text-emphasis: #312e81;
+  --bs-primary-bg-subtle: #e0e7ff;
+  --bs-primary-border-subtle: #c7d2fe;
+  --bs-link-color: #4f46e5;
+  --bs-link-color-rgb: 79, 70, 229;
+  --bs-link-hover-color: #3730a3;
+  --bs-link-hover-color-rgb: 55, 48, 163;
+  --bs-body-color: #1e293b;
+  --bs-body-color-rgb: 30, 41, 59;
+  --bs-secondary-color: rgba(30, 41, 59, 0.7);
+  --bs-tertiary-bg: #f5f6fa;
+  --bs-border-color: #e2e5ec;
+}
+
+[data-bs-theme="dark"] {
+  --admin-accent: #6366f1;
+  --admin-accent-hover: #4f46e5;
+  --admin-accent-active: #4338ca;
+  --bs-primary: #6366f1;
+  --bs-primary-rgb: 99, 102, 241;
+  --bs-primary-text-emphasis: #c7d2fe;
+  --bs-primary-bg-subtle: #23234a;
+  --bs-primary-border-subtle: #3730a3;
+  --bs-link-color: #a5b4fc;
+  --bs-link-color-rgb: 165, 180, 252;
+  --bs-link-hover-color: #c7d2fe;
+  --bs-link-hover-color-rgb: 199, 210, 254;
+  /* The light block above also matches :root, so restate the dark neutrals. */
+  --bs-body-color: #dbe0e8;
+  --bs-body-color-rgb: 219, 224, 232;
+  --bs-secondary-color: rgba(219, 224, 232, 0.7);
+  --bs-tertiary-bg: #232832;
+  --bs-border-color: #333a46;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--admin-accent);
+  --bs-btn-border-color: var(--admin-accent);
+  --bs-btn-hover-bg: var(--admin-accent-hover);
+  --bs-btn-hover-border-color: var(--admin-accent-hover);
+  --bs-btn-active-bg: var(--admin-accent-active);
+  --bs-btn-active-border-color: var(--admin-accent-active);
+  --bs-btn-disabled-bg: var(--admin-accent);
+  --bs-btn-disabled-border-color: var(--admin-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-link-color);
+  --bs-btn-border-color: var(--admin-accent);
+  --bs-btn-hover-bg: var(--admin-accent);
+  --bs-btn-hover-border-color: var(--admin-accent);
+  --bs-btn-active-bg: var(--admin-accent-hover);
+  --bs-btn-active-border-color: var(--admin-accent-hover);
+  --bs-btn-disabled-color: var(--admin-accent);
+  --bs-btn-disabled-border-color: var(--admin-accent);
+}
+
+.btn-link {
+  --bs-btn-color: var(--bs-link-color);
+  --bs-btn-hover-color: var(--bs-link-hover-color);
+}
+
+.pagination {
+  --bs-pagination-active-bg: var(--admin-accent);
+  --bs-pagination-active-border-color: var(--admin-accent);
+  --bs-pagination-bg: var(--admin-surface);
+  --bs-pagination-disabled-bg: var(--admin-surface);
+  --bs-pagination-border-color: var(--bs-border-color);
+  --bs-pagination-disabled-border-color: var(--bs-border-color);
+}
+
+.nav-pills { --bs-nav-pills-link-active-bg: var(--admin-accent); }
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--admin-accent); }
+.list-group { --bs-list-group-active-bg: var(--admin-accent); --bs-list-group-active-border-color: var(--admin-accent); }
+.progress, .progress-stacked { --bs-progress-bar-bg: var(--admin-accent); }
+
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
+  background-color: var(--admin-accent);
+  border-color: var(--admin-accent);
 }
