@@ -11,6 +11,18 @@
       <%= f.input :url, label: "URL", wrapper_html: { class: "col-md-6 mb-0" } %>
       <%= f.input :data1, label: "Data 1", wrapper_html: { class: "col-md-6 mb-0" } %>
       <%= f.input :data2, label: "Data 2", wrapper_html: { class: "col-md-6 mb-0" } %>
+      <div class="col-12">
+        <% if @domain.persisted? && @domain.default_was %>
+          <div class="form-text mt-0">
+            <span class="badge text-bg-success">Default</span>
+            &nbsp;This is the default domain. To change it, mark another domain as the default.
+          </div>
+        <% else %>
+          <% current_default = Domain.find_by(default: true) %>
+          <%= f.input :default, label: "Default domain", wrapper_html: { class: "mb-0" },
+                      hint: (current_default ? "If ticked, replaces #{current_default.name} as the default." : nil) %>
+        <% end %>
+      </div>
     </div>
   </div>
 
@@ -23,13 +35,13 @@
 
 
 <% content_for :title do %>
-  Brands: <%= @domain.name %>
+  Domains: <%= @domain.name %>
 <% end %>
 
 
 
 <% content_for :breadcrumbs do %>
-  <li><a href="#">eCommerce</a></li>
+  <li><a href="#">System</a></li>
   <li><%= link_to "Domains", admin_system_domains_path %></li>
   <li class="active"><%= @domain.name %></li>
 <% end %>
