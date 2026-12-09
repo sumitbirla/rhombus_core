@@ -23,11 +23,11 @@
       <td><%= link_to domain.url, domain.url %></td>
       <td><%= domain.data1 %></td>
       <td><%= domain.data2 %></td>
-      <th>
+      <td>
         <% if domain.default %>
           <span class="badge text-bg-success">default</span>
         <% end %>
-      </th>
+      </td>
       <td class="actions">
         <%= link_to "edit", edit_admin_system_domain_path(domain) %> &nbsp;
         <% unless domain.default %>
