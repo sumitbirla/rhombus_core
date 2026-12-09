@@ -1,9 +1,11 @@
 <%= render 'admin/shared/error_messages', object: nil %>
 
-<div class="card shadow-sm"
-     data-controller="passkey-login"
+<%# The hidden passkey form must sit inside the controller's element, so the
+    controller wraps the card, the link and the form. %>
+<div data-controller="passkey-login"
      data-passkey-login-challenge-value="<%= session[:authentication_challenge] %>"
      data-passkey-login-rp-id-value="<%= Rails.configuration.webauthn_rpid %>">
+<div class="card shadow-sm">
   <div class="card-body p-4">
     <h1 class="h5 mb-3">Please sign in</h1>
 
@@ -38,3 +40,4 @@
   <input type="hidden" name="signature"/>
   <input type="hidden" name="userHandle"/>
 </form>
+</div>
