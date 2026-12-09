@@ -704,6 +704,30 @@ form.categories li { margin: 5px; }
   color: var(--bs-danger);
 }
 
+/* Edit / delete as icons (enhance/row_actions.js): a comfortable hit area,
+   tooltip from the title. */
+.admin-main .table a.admin-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.5rem;
+  border-radius: var(--bs-border-radius-sm);
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+.admin-main .table a.admin-row-icon + a.admin-row-icon { margin-left: 0.125rem; }
+.admin-main .table a.admin-row-icon:hover,
+.admin-main .table a.admin-row-icon:focus-visible {
+  color: var(--bs-link-color);
+  background: var(--bs-secondary-bg);
+}
+.admin-main .table a.admin-row-delete:hover,
+.admin-main .table a.admin-row-delete:focus-visible {
+  color: var(--bs-danger);
+  background: var(--bs-danger-bg-subtle);
+}
+
 .table-summary {
   font-size: 0.8125rem;
   margin-top: -0.25rem;

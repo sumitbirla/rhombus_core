@@ -3,7 +3,7 @@ require 'cbor'
 class Admin::System::WebauthnCredentialsController < Admin::BaseController
   def index
     authorize WebauthnCredential.new
-    @webauthn_credentials = WebauthnCredential.order(created_at: :desc)
+    @webauthn_credentials = WebauthnCredential.includes(:user).order(sort_column => sort_direction)
 
     respond_to do |format|
       format.html { @webauthn_credentials = @webauthn_credentials.paginate(page: params[:page], per_page: @per_page) }
@@ -39,8 +39,10 @@ class Admin::System::WebauthnCredentialsController < Admin::BaseController
     params.require(:webauthn_credential).permit(:id, :nickname)
   end
 
+  SORT_COLUMNS = %w[last_used created_at].freeze
+
   def sort_column
-    params[:sort] || "core_users.id"
+    SORT_COLUMNS.include?(params[:sort]) ? params[:sort] : "created_at"
   end
 
   def sort_direction

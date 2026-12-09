@@ -7,8 +7,9 @@ import * as lightbox from "admin/enhance/lightbox"
 import * as ckfinder from "admin/enhance/ckfinder"
 import * as sortableTables from "admin/enhance/sortable_tables"
 import * as sparklines from "admin/enhance/sparklines"
+import * as rowActions from "admin/enhance/row_actions"
 
-const enhancers = [dates, select, responsiveTables, lightbox, ckfinder, sortableTables, sparklines]
+const enhancers = [dates, select, responsiveTables, lightbox, ckfinder, sortableTables, sparklines, rowActions]
 
 // Applies every enhancer to `root`; call again for HTML added to the page later.
 export function enhance(root = document) {
