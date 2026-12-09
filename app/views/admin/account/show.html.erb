@@ -1,0 +1,161 @@
+<h2><i class="fa-solid fa-user-gear"></i> My account</h2>
+<hr>
+
+<div class="admin-account">
+
+  <%# ---- Details ---- %>
+  <div class="card mb-4" id="details">
+    <div class="card-header">Your details</div>
+    <div class="card-body">
+      <% if @details_error %>
+        <div class="alert alert-danger" role="alert"><%= @details_error %></div>
+      <% end %>
+
+      <%= form_with model: @user, scope: :user, url: admin_account_path, method: :patch, local: true do |f| %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= f.label :name, class: "form-label" %>
+            <%= f.text_field :name, class: "form-control", required: true, autocomplete: "name" %>
+          </div>
+          <div class="col-md-6">
+            <%= f.label :email, class: "form-label" %>
+            <%= f.email_field :email, class: "form-control", required: true, autocomplete: "email" %>
+            <div class="form-text">You sign in with this. Changing it needs your current password.</div>
+          </div>
+          <div class="col-md-6">
+            <%= f.label :phone, class: "form-label" %>
+            <%= f.telephone_field :phone, class: "form-control", autocomplete: "tel" %>
+          </div>
+          <div class="col-md-6">
+            <%= f.label :location, class: "form-label" %>
+            <%= f.text_field :location, class: "form-control", autocomplete: "address-level2", placeholder: "City, state" %>
+          </div>
+          <div class="col-md-6">
+            <%= f.label :time_zone, class: "form-label" %>
+            <%= f.select :time_zone, @time_zones.map { |z| [zone_label(z), z] }, { include_blank: "Not set" }, class: "form-select" %>
+          </div>
+          <div class="col-md-6">
+            <%= label_tag :details_current_password, "Current password", class: "form-label" %>
+            <%= password_field_tag :current_password, nil, id: "details_current_password", class: "form-control", autocomplete: "current-password" %>
+            <div class="form-text">Only needed to change your email.</div>
+          </div>
+        </div>
+        <%= f.button "Save details", class: "btn btn-primary mt-3",
+                     data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ---- Password ---- %>
+  <div class="card mb-4" id="password">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Password</span>
+      <% if @last_password_change %>
+        <span class="small text-body-secondary fw-normal">Changed <%= time_ago_in_words(@last_password_change) %> ago</span>
+      <% end %>
+    </div>
+    <div class="card-body">
+      <% if @password_error %>
+        <div class="alert alert-danger" role="alert"><%= @password_error %></div>
+      <% end %>
+
+      <% if @has_password %>
+        <%= form_with url: admin_account_password_path, method: :patch, local: true do %>
+          <%# For password managers: whose password this is. %>
+          <input type="text" name="username" value="<%= @user.email %>" autocomplete="username" hidden>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <%= label_tag :current_password, "Current password", class: "form-label" %>
+              <%= password_field_tag :current_password, nil, class: "form-control", required: true, autocomplete: "current-password" %>
+            </div>
+            <div class="col-md-4">
+              <%= label_tag :password, "New password", class: "form-label" %>
+              <%= password_field_tag :password, nil, class: "form-control", required: true, minlength: Admin::AccountController::MIN_PASSWORD, autocomplete: "new-password" %>
+              <div class="form-text">At least <%= Admin::AccountController::MIN_PASSWORD %> characters.</div>
+            </div>
+            <div class="col-md-4">
+              <%= label_tag :password_confirmation, "New password again", class: "form-label" %>
+              <%= password_field_tag :password_confirmation, nil, class: "form-control", required: true, autocomplete: "new-password" %>
+            </div>
+          </div>
+          <%= button_tag "Change password", class: "btn btn-outline-secondary mt-3",
+                         data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Changing…" } %>
+        <% end %>
+      <% else %>
+        <p class="mb-0 text-body-secondary">
+          You don't have a password; you sign in with a passkey. To set one, sign out and use
+          “Forgot password?” on the sign-in page.
+        </p>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ---- Passkeys ---- %>
+  <div class="card mb-4" id="passkeys"
+       data-controller="passkey-register"
+       data-passkey-register-options-url-value="<%= options_admin_account_passkeys_path %>"
+       data-passkey-register-create-url-value="<%= admin_account_passkeys_path %>">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Passkeys</span>
+      <% if @passkeys.any? %>
+        <span class="small text-body-secondary fw-normal"><%= pluralize(@passkeys.size, 'passkey') %></span>
+      <% end %>
+    </div>
+    <div class="card-body">
+      <p class="text-body-secondary">
+        Sign in with your fingerprint, face or device PIN instead of a password. A passkey only
+        works on this website, so it can't be phished or leaked. Add one on each computer or
+        phone you use, or a security key, so losing one device doesn't lock you out.
+      </p>
+
+      <% if @passkeys.any? %>
+        <ul class="list-group mb-3">
+          <% @passkeys.each do |k| %>
+            <li class="list-group-item">
+              <div class="d-flex align-items-center gap-3">
+                <i class="fa-solid fa-key text-body-secondary"></i>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold"><%= k.nickname.presence || 'Passkey' %></div>
+                  <div class="small text-body-secondary">
+                    Added <%= sysdate(k.created_at) %>
+                    · <%= k.last_used ? "last used #{time_ago_in_words(k.last_used)} ago" : "not used yet" %>
+                    <% if k.rp_id.present? && k.rp_id != RhombusCore::Passkey.rp_id(request) %>
+                      · for <%= k.rp_id %>, so it doesn't work here
+                    <% end %>
+                  </div>
+                </div>
+                <details class="admin-account-rename">
+                  <summary class="btn btn-sm btn-outline-secondary">Rename</summary>
+                  <%= form_with url: admin_account_passkey_path(k), method: :patch, local: true, class: "d-flex gap-2 mt-2" do %>
+                    <%= text_field_tag :nickname, k.nickname, class: "form-control form-control-sm", maxlength: 60, required: true, aria: { label: "Passkey name" } %>
+                    <%= button_tag "Save", class: "btn btn-sm btn-primary" %>
+                  <% end %>
+                </details>
+                <%= button_to "Remove", admin_account_passkey_path(k), method: :delete,
+                      class: "btn btn-sm btn-outline-danger",
+                      data: { confirm: "Remove “#{k.nickname.presence || 'Passkey'}”? It will no longer sign you in." } %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <div class="alert alert-danger" role="alert" data-passkey-register-target="error" hidden></div>
+      <p class="text-body-secondary mb-0" data-passkey-register-target="unsupported" hidden>
+        This browser can't create passkeys. Try Safari, Chrome or Edge on a recent computer or phone.
+      </p>
+      <button type="button" class="btn btn-primary" data-passkey-register-target="button" data-action="passkey-register#add">
+        <i class="fa-solid fa-plus"></i> Add a passkey
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<% content_for :title do %>
+  My account
+<% end %>
+
+<% content_for :breadcrumbs do %>
+  <li class="active">My account</li>
+<% end %>

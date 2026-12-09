@@ -50,6 +50,7 @@
           <span class="d-none d-sm-inline"><%= current_user.try(:name).presence || current_user.try(:email) %></span>
         </a>
         <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="<%= admin_account_path %>"><i class="fa-solid fa-user-gear fa-fw"></i> My account</a></li>
           <li><a class="dropdown-item" href="/admin/clear_cache"><i class="fa-solid fa-broom fa-fw"></i> Clear cache</a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="<%= admin_logout_path %>"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Log out</a></li>
@@ -67,7 +68,7 @@
     </form>
 
     <ul class="nav" id="side-menu">
-      <li><a href="<%= current_user.role.landing_page.presence || admin_root_path %>"><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
+      <li><a href="<%= current_user.role.landing_page.presence || admin_root_path %>" data-exact><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
 
       <%= render "admin/shared/astrology_menu" if (Rails.configuration.modules.include?(:astrology) && current_user.has_any_permission?('Astrology')) %>
       <%= render "admin/shared/billing_menu" if (Rails.configuration.modules.include?(:billing) && current_user.has_any_permission?('Billing')) %>

@@ -43,7 +43,8 @@ export default class extends Controller {
     link.setAttribute("aria-expanded", opening)
   }
 
-  // Marks the link whose path is the longest prefix of the current URL.
+  // Marks the link whose path is the longest prefix of the current URL
+  // (links with data-exact only when it is their own page).
   markCurrent() {
     const here = window.location.pathname
     let best = null
@@ -53,7 +54,9 @@ export default class extends Controller {
       const href = link.getAttribute("href")
       if (!href || href === "#") return
       const path = new URL(href, window.location.origin).pathname
-      const matches = here === path || here.startsWith(path.endsWith("/") ? path : `${path}/`)
+      // data-exact (the Dashboard link, /admin) matches only its own page.
+      const matches = here === path ||
+        (!link.hasAttribute("data-exact") && here.startsWith(path.endsWith("/") ? path : `${path}/`))
       if (matches && path.length > bestLength) {
         best = link
         bestLength = path.length

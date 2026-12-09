@@ -39,6 +39,16 @@ Rails.application.routes.draw do
     get 'users/random' => 'system/users#random'
     get 'search' => 'search#index'
 
+    # The signed-in admin's own account (user menu > My account).
+    get 'account' => 'account#show'
+    patch 'account' => 'account#update'
+    patch 'account/password' => 'account#password', as: :account_password
+    scope 'account', as: 'account' do
+      resources :passkeys, controller: 'account_passkeys', only: [:create, :update, :destroy] do
+        collection { post 'options' }
+      end
+    end
+
     namespace :system do
       post 'printers/print_url' => 'printers#print_url'
       resources :webauthn_credentials

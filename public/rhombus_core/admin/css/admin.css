@@ -792,3 +792,9 @@ form.categories li { margin: 5px; }
   color: var(--admin-sidebar-active-color);
   font-weight: 600;
 }
+
+/* My account (admin/account/show) */
+.admin-account { max-width: 56rem; }
+.admin-account-rename > summary { list-style: none; }
+.admin-account-rename > summary::-webkit-details-marker { display: none; }
+.admin-account-rename[open] > summary { display: none; }

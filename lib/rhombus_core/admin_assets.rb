@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.09.1"
+    VERSION = "2026.12.09.2"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -78,6 +78,7 @@ module RhombusCore
     register_controller "theme", "js/controllers/theme_controller.js"
     register_controller "print-dialog", "js/controllers/print_dialog_controller.js"
     register_controller "passkey-login", "js/controllers/passkey_login_controller.js"
+    register_controller "passkey-register", "js/controllers/passkey_register_controller.js"
     register_controller "rich-text", "js/controllers/rich_text_controller.js"
     register_controller "sales-chart", "js/controllers/sales_chart_controller.js"
   end
