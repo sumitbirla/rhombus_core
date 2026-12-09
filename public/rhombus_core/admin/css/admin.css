@@ -843,3 +843,11 @@ form.categories li { margin: 5px; }
 .admin-break { overflow-wrap: anywhere; }
 .admin-main table.admin-details.admin-details-narrow > tbody > tr > td:nth-child(1) { width: 8.5rem; }
 .admin-main .card-body > :last-child { margin-bottom: 0; }
+
+/* Card-based edit forms, condensed like the details cards beside them. */
+.admin-main form.admin-edit .card-body.row { --bs-gutter-y: 0.75rem; }
+/* The vertical wrapper adds mb-3, which beats the views' mb-0 in Bootstrap's
+   order; in a card grid the row gutter alone should space the fields. */
+.admin-main form.admin-edit .card-body.row > .mb-3 { margin-bottom: 0 !important; }
+.admin-main form.admin-edit .form-label { margin-bottom: 0.25rem; }
+.admin-main form.admin-edit .date-field { max-width: none; }

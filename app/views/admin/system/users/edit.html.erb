@@ -1,4 +1,12 @@
-<h2><i class="fa fa-user"></i> &nbsp;<%= @user.name %></h2>
+<h2 class="mb-1"><i class="fa fa-user"></i> &nbsp;<%= @user.name %></h2>
+<% if @user.persisted? %>
+  <% last_login = @user.last_login; passkey_count = @user.webauthn_credentials.count %>
+  <div class="small light">
+    Joined <%= sysdate(@user.created_at) %>
+    &middot; Last login <%= last_login ? systime_short(last_login) : "never" %>
+    &middot; <%= link_to pluralize(passkey_count, "passkey"), admin_system_user_path(@user, q: "passkeys") %>
+  </div>
+<% end %>
 <hr>
 
 <%= render 'admin/shared/error_messages', object: @user %>
@@ -13,7 +21,7 @@
 <%
   # Status: the values users actually have. The old list had "deactived" and
   # no "deactivated", so editing a deactivated user preselected "active".
-  statuses = (%w[active pending suspended deactivated] + [@user.status]).compact_blank.uniq
+  statuses = (%w[active pending suspended deactivated] + [@user.status]).compact_blank.uniq.map { |s| [s.capitalize, s] }
   time_zones = ActiveSupport::TimeZone.us_zones.map(&:name)
   time_zones += [@user.time_zone] if @user.time_zone.present? && !time_zones.include?(@user.time_zone)
 %>
@@ -30,7 +38,7 @@
           <%= f.input :phone, wrapper_html: { class: "col-md-6 mb-0" } %>
           <%= f.input :location, wrapper_html: { class: "col-md-6 mb-0" }, placeholder: "City, state" %>
           <%= f.input :birth_date, as: :datepicker, wrapper_html: { class: "col-md-6 mb-0" } %>
-          <%= f.input :gender, collection: ['male', 'female'], wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :gender, collection: [%w[Male male], %w[Female female]], include_blank: "Not set", wrapper_html: { class: "col-md-6 mb-0" } %>
           <%= f.input :avatar_url, label: "Avatar URL", wrapper_html: { class: "col-12 mb-0" } %>
         </div>
       </div>
