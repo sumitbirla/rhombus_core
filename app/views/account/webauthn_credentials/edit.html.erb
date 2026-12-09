@@ -1,7 +1,7 @@
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/account">Home</a></li>
-    <li class="breadcrumb-item"><a href="/account/passkeys">Passkeys</a></li>
+    <li class="breadcrumb-item"><%= link_to "My Passkeys", account_webauthn_credentials_path %></li>
     <li class="breadcrumb-item active" aria-current="page">Edit</li>
   </ol>
 </nav>
@@ -24,7 +24,7 @@
         </div>
         <%= button_tag "Save changes", class: "btn btn-primary",
                    data: { disable_with: "<i class='fas fa-spinner fa-spin'></i> Saving…".html_safe } %>
-        <%= link_to "Cancel", "/account/passkeys", class: "btn btn-outline-secondary" %>
+        <%= link_to "Cancel", account_webauthn_credentials_path, class: "btn btn-outline-secondary" %>
       </div>
 
       <div class="col-lg-7">
