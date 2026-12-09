@@ -17,6 +17,16 @@
   --admin-sidebar-active-color: var(--bs-primary);
   --admin-highlight-row: #fff1f1;
   --bs-body-font-size: 0.875rem;
+  --admin-focus-border: rgba(var(--bs-primary-rgb), 0.55);
+  --admin-focus-ring: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+}
+
+/* Slightly rounder corners everywhere (cards, fields, buttons, tables). */
+:root,
+[data-bs-theme] {
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.375rem;
+  --bs-border-radius-lg: 0.625rem;
 }
 
 [data-bs-theme="dark"] {
@@ -535,9 +545,9 @@ form.categories li { margin: 5px; }
 }
 .admin-main select:not(.form-select, .ts-wrapper *) { padding-right: 1.75rem; }
 .admin-main :is(select, textarea, input):not(.form-control, .form-select, .form-control-plaintext, .form-check-input, .btn, .ts-wrapper *, .ts-dropdown *):focus {
-  border-color: #86b7fe;
+  border-color: var(--admin-focus-border);
   outline: 0;
-  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  box-shadow: var(--admin-focus-ring);
 }
 
 /* table[data-sortable] (enhance/sortable_tables.js) */
@@ -554,3 +564,228 @@ form.categories li { margin: 5px; }
 
 /* sales-chart controller */
 .sales-chart { position: relative; height: 320px; }
+
+/* ================================================================ polish */
+
+/* One focus ring for every field and button. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--admin-focus-border);
+  box-shadow: var(--admin-focus-ring);
+}
+
+.btn { --bs-btn-focus-box-shadow: var(--admin-focus-ring); }
+.btn-sm { --bs-btn-border-radius: var(--bs-border-radius-sm); }
+.form-control-sm, .form-select-sm { border-radius: var(--bs-border-radius-sm); }
+
+/* ----------------------------------------------------------- page header */
+
+.admin-main > h2 {
+  margin-bottom: 0.9rem;
+  letter-spacing: -0.01em;
+}
+
+.admin-main > h2 > i:first-child {
+  color: var(--bs-secondary-color);
+  font-size: 0.85em;
+  margin-right: 0.15em;
+}
+
+.admin-main > h2 + hr {
+  margin: 0 0 1.25rem;
+  opacity: 0.1;
+}
+
+/* The "+ New ..." button is the page's main action: solid, not outlined. */
+.admin-main .btn-outline-secondary:has(> .fa-plus) {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0b5ed7;
+  --bs-btn-hover-border-color: #0a58ca;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #0a58ca;
+  --bs-btn-active-border-color: #0a53be;
+}
+
+/* Links: coloured, underlined only on hover. */
+.admin-main :is(h1, h2, h3, h4, .table, .table-summary, dl, .card-header, .list-group) a:not(.btn) {
+  text-decoration: none;
+}
+
+.admin-main :is(h1, h2, h3, h4, .table td, .table-summary, dl, .card-header) a:not(.btn):hover {
+  text-decoration: underline;
+}
+
+.admin-main :is(h2, h3) > a {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-left: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+/* A list reads as one white rounded surface: no stripes, a soft row hover. */
+.admin-main .table {
+  --bs-table-striped-bg: transparent;
+  --bs-table-border-color: var(--bs-border-color-translucent);
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-main .card > .table,
+.admin-main .card > .table-responsive > .table,
+.admin-main .table .table {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin-main .table > :is(thead, tbody, tfoot) > tr > * {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  vertical-align: middle;
+}
+
+.admin-main .table > :last-child > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
+/* Most lists write their header row as plain <tr><th>, without <thead>. */
+.admin-main .table > thead > tr > th,
+.admin-main .table > tbody > tr:first-child > th {
+  --bs-table-bg-type: var(--bs-tertiary-bg);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .table th a {
+  color: inherit;
+}
+
+.admin-main .table th a:hover {
+  color: var(--bs-body-color);
+}
+
+.admin-main .table:not(.summary) > tbody > tr:hover > td {
+  --bs-table-bg-state: var(--bs-tertiary-bg);
+}
+
+.admin-main .table > tbody > tr.highlight > td {
+  --bs-table-bg-state: var(--admin-highlight-row);
+}
+
+/* Row actions: one quiet line at the right; delete turns red on hover. */
+.admin-main .table td.actions {
+  white-space: nowrap;
+  text-align: right;
+  font-size: 0.8125rem;
+}
+
+.admin-main .table td.actions a:not(.btn) {
+  color: var(--bs-secondary-color);
+}
+
+.admin-main .table td.actions a:not(.btn):hover {
+  color: var(--bs-link-color);
+}
+
+.admin-main .table td.actions a[data-method="delete"]:hover {
+  color: var(--bs-danger);
+}
+
+.table-summary {
+  font-size: 0.8125rem;
+  margin-top: -0.25rem;
+}
+
+.admin-main .pagination {
+  --bs-pagination-font-size: 0.8125rem;
+  --bs-pagination-padding-x: 0.65rem;
+  --bs-pagination-padding-y: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ---------------------------------------------------------------- badges */
+
+/* Soft pills instead of solid blocks of colour. */
+.admin-main .badge {
+  font-weight: 600;
+  padding: 0.35em 0.7em;
+  border-radius: 50rem;
+}
+
+.admin-main .badge.text-bg-primary { background-color: var(--bs-primary-bg-subtle) !important; color: var(--bs-primary-text-emphasis) !important; }
+.admin-main .badge.text-bg-success { background-color: var(--bs-success-bg-subtle) !important; color: var(--bs-success-text-emphasis) !important; }
+.admin-main .badge.text-bg-info { background-color: var(--bs-info-bg-subtle) !important; color: var(--bs-info-text-emphasis) !important; }
+.admin-main .badge.text-bg-warning { background-color: var(--bs-warning-bg-subtle) !important; color: var(--bs-warning-text-emphasis) !important; }
+.admin-main .badge.text-bg-danger { background-color: var(--bs-danger-bg-subtle) !important; color: var(--bs-danger-text-emphasis) !important; }
+.admin-main .badge.text-bg-secondary,
+.admin-main .badge.text-bg-light,
+.admin-main .badge.text-bg-dark { background-color: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
+
+/* ----------------------------------------------------------------- forms */
+
+.admin-main .col-form-label,
+.admin-main .form-label {
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Keep plain forms from stretching across a wide screen. */
+.admin-main form:has(.col-form-label):not(:has(table)) {
+  max-width: 68rem;
+}
+
+.admin-main .form-text {
+  font-size: 0.75rem;
+}
+
+.admin-main .nav-tabs {
+  margin-bottom: 1.25rem;
+}
+
+.admin-main .nav-tabs .nav-link:not(.active) {
+  color: var(--bs-secondary-color);
+}
+
+.card {
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-cap-bg: transparent;
+}
+
+.card > .card-header {
+  font-weight: 600;
+}
+
+/* Pills and tabs whose links were written without .nav-link. */
+.admin-main :is(.nav-pills, .nav-tabs) > li > a:not(.nav-link) {
+  display: block;
+  padding: var(--bs-nav-link-padding-y) var(--bs-nav-link-padding-x);
+  border-radius: var(--bs-border-radius);
+  color: var(--bs-secondary-color);
+  text-decoration: none;
+}
+
+.admin-main :is(.nav-pills, .nav-tabs) > li > a:not(.nav-link):hover {
+  background-color: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.admin-main .nav-pills > li.active > a:not(.nav-link) {
+  background-color: var(--admin-sidebar-active-bg);
+  color: var(--admin-sidebar-active-color);
+  font-weight: 600;
+}
