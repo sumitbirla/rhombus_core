@@ -714,6 +714,10 @@ form.categories li { margin: 5px; }
   --bs-pagination-font-size: 0.8125rem;
   --bs-pagination-padding-x: 0.65rem;
   --bs-pagination-padding-y: 0.3rem;
+}
+
+/* The pager's <ul> carries .mb-0, so the gap goes on its <nav>. */
+.admin-main nav[aria-label="Pagination"] {
   margin-bottom: 0.75rem;
 }
 
