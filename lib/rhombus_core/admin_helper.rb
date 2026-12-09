@@ -31,6 +31,14 @@ module RhombusCore
       JS
     end
 
+    # One label/value row of a details card (<table class="... admin-details">).
+    # A blank value reads "Not set" (or the given placeholder) rather than the row
+    # vanishing, so cards keep the same shape from record to record.
+    def admin_detail_row(label, value, placeholder: "Not set")
+      value = tag.span(placeholder, class: "light") if value.blank? && value != 0 && value != false
+      tag.tr(tag.td(label) + tag.td(value))
+    end
+
     # Bootstrap 5 pagination for every will_paginate call in admin views.
     def will_paginate(collection = nil, options = {})
       require 'rhombus_core/admin_pagination_renderer'

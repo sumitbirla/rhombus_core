@@ -21,11 +21,6 @@
 
 
 <%
-  # One label/value row; empty values read "Not set" instead of the row vanishing.
-  detail = lambda do |label, value|
-    value = content_tag(:span, "Not set", class: "light") if value.blank? && value != 0
-    content_tag(:tr, content_tag(:td, label) + content_tag(:td, value))
-  end
   last_login = @user.last_login
   subscriptions = @user.notification_subscriptions.map { |s| s.event_type.name }
 %>
@@ -36,13 +31,13 @@
       <div class="card-header">Profile</div>
       <table class="table table-sm summary admin-details mb-0">
         <tbody>
-          <%= detail.("Email", (mail_to(@user.email) if @user.email.present?)) %>
-          <%= detail.("Phone", (link_to(@user.phone, "tel:#{@user.phone}") if @user.phone.present?)) %>
-          <%= detail.("Location", @user.location) %>
-          <%= detail.("Birth date", (sysdate(@user.birth_date) if @user.birth_date)) %>
-          <%= detail.("Gender", @user.gender&.capitalize) %>
-          <%= detail.("Time zone", @user.time_zone) %>
-          <%= detail.("Locale", @user.locale) %>
+          <%= admin_detail_row("Email", (mail_to(@user.email) if @user.email.present?)) %>
+          <%= admin_detail_row("Phone", (link_to(@user.phone, "tel:#{@user.phone}") if @user.phone.present?)) %>
+          <%= admin_detail_row("Location", @user.location) %>
+          <%= admin_detail_row("Birth date", (sysdate(@user.birth_date) if @user.birth_date)) %>
+          <%= admin_detail_row("Gender", @user.gender&.capitalize) %>
+          <%= admin_detail_row("Time zone", @user.time_zone) %>
+          <%= admin_detail_row("Locale", @user.locale) %>
         </tbody>
       </table>
     </div>
@@ -53,14 +48,14 @@
       <div class="card-header">Account</div>
       <table class="table table-sm summary admin-details mb-0">
         <tbody>
-          <%= detail.("Role", @user.role&.name) %>
-          <%= detail.("Affiliate", (link_to(@user.affiliate.name, admin_system_affiliate_path(@user.affiliate)) if @user.affiliate)) %>
-          <%= detail.("Joined", systime(@user.created_at)) %>
-          <%= detail.("Last login", last_login ? systime(last_login) : content_tag(:span, "Never", class: "light")) %>
-          <%= detail.("PIN", (content_tag(:span, @user.pin, class: "admin-mono") if @user.pin.present?)) %>
-          <%= detail.("Referral key", (content_tag(:span, @user.referral_key, class: "admin-mono") if @user.referral_key.present?)) %>
-          <%= detail.("Referrals", "#{number_with_delimiter(@user.referral_clicks)} clicks · #{number_with_delimiter(@user.referral_signups)} signups") %>
-          <%= detail.("Notifications", (subscriptions.any? ? subscriptions.join(", ") : content_tag(:span, "None", class: "light"))) %>
+          <%= admin_detail_row("Role", @user.role&.name) %>
+          <%= admin_detail_row("Affiliate", (link_to(@user.affiliate.name, admin_system_affiliate_path(@user.affiliate)) if @user.affiliate)) %>
+          <%= admin_detail_row("Joined", systime(@user.created_at)) %>
+          <%= admin_detail_row("Last login", last_login ? systime(last_login) : content_tag(:span, "Never", class: "light")) %>
+          <%= admin_detail_row("PIN", (content_tag(:span, @user.pin, class: "admin-mono") if @user.pin.present?)) %>
+          <%= admin_detail_row("Referral key", (content_tag(:span, @user.referral_key, class: "admin-mono") if @user.referral_key.present?)) %>
+          <%= admin_detail_row("Referrals", "#{number_with_delimiter(@user.referral_clicks)} clicks · #{number_with_delimiter(@user.referral_signups)} signups") %>
+          <%= admin_detail_row("Notifications", (subscriptions.any? ? subscriptions.join(", ") : content_tag(:span, "None", class: "light"))) %>
         </tbody>
       </table>
     </div>

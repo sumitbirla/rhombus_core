@@ -60,98 +60,114 @@
 
 
 <% if params[:q].blank? %>
-  <div class="row">
+  <%
+    af = @affiliate
+    # Some records hold "n/a" in unused address fields; leave those out.
+    addr = ->(v) { v unless v.blank? || v.strip.casecmp?("n/a") }
+    address_lines = [
+      addr.(af.street1),
+      addr.(af.street2),
+      [addr.(af.city), [addr.(af.state), addr.(af.zip)].compact.join(" ").presence].compact.join(", ").presence,
+      (Country[af.country].to_s.presence if addr.(af.country))
+    ].compact
+    pct = ->(v) { v.nil? ? nil : number_to_percentage(v, precision: 2, strip_insignificant_zeros: true) }
+    flags = [
+      ([af.active ? "Active" : "Disabled", af.active ? "success" : "danger"]),
+      (["Featured", "warning"] if af.featured),
+      (["EDI", "info"] if af.enable_edi),
+      (["Tracks inventory", "success"] if af.has_attribute?(:tracks_inventory) && af.tracks_inventory), # column comes from rhombus_store
+      (["Requires approval", "danger"] if af.requires_approval),
+      (["No invoicing", "warning"] if af.disable_invoicing),
+      (["Free shipping", "warning"] if af.free_shipping),
+      (["Tax exempt", "warning"] if af.tax_exempt)
+    ].compact
+  %>
+  <div class="row g-4">
 
-    <div class="col-md-8">
-      <table class="table table-bordered table-sm summary">
-        <%= obj_property @affiliate, :id, label: "ID" %>
-        <%= obj_property @affiliate, :name %>
-        <%= obj_property @affiliate, :slug %>
-        <%= obj_property @affiliate, :code %>
-        <%= obj_property @affiliate, :contact_person %>
-        <%= obj_property(@affiliate, :address_as_text, label: 'Address') { |x| x.gsub("\n", "<br>") } %>
-        <%= obj_property @affiliate, :phone %>
-        <%= obj_property @affiliate, :fax %>
-        <%= obj_property @affiliate, :website %>
-        <%= obj_property @affiliate, :api_key %>
-        <%= obj_property(@affiliate, :description) { |x| x.gsub("\n", "<br>") } %>
-      </table>
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-header">Contact</div>
+        <table class="table table-sm summary admin-details mb-0">
+          <tbody>
+            <%= admin_detail_row("Contact person", af.contact_person) %>
+            <%= admin_detail_row("Email", (mail_to(af.email) if af.email.present?)) %>
+            <%= admin_detail_row("Phone", (link_to(af.phone, "tel:#{af.phone}") if af.phone.present?)) %>
+            <% if af.fax.present? %>
+              <%= admin_detail_row("Fax", af.fax) %>
+            <% end %>
+            <%= admin_detail_row("Website", (link_to(af.website, af.website.start_with?("http") ? af.website : "http://#{af.website}", target: "_blank", rel: "noopener") if af.website.present?)) %>
+            <%= admin_detail_row("Address", (safe_join(address_lines, tag.br) if address_lines.any?)) %>
+          </tbody>
+        </table>
+      </div>
 
-      <%= render partial: 'admin/shared/extra_properties', locals: {object: @affiliate} %>
-
-    </div>
-
-    <div class="col-md-4">
-
-      <% unless @affiliate.logo.blank? %>
-        <img src="<%= cdn_image_url(@affiliate.logo, 240, 240, 0) %>" alt="logo" class="img-polaroid"/>
-        <hr/>
+      <% if af.description.present? %>
+        <div class="card mb-4">
+          <div class="card-header">Description</div>
+          <div class="card-body"><%= simple_format(af.description) %></div>
+        </div>
       <% end %>
 
-      <div class="card mb-3 border-success-subtle card-success">
-        <div class="card-header">
-          <h3 class="card-title mb-0 fs-6">Billing</h3>
+      <div class="card mb-4">
+        <div class="card-header">Integration</div>
+        <table class="table table-sm summary admin-details mb-0">
+          <tbody>
+            <%= admin_detail_row("ID", tag.span(af.id, class: "admin-mono")) %>
+            <%= admin_detail_row("Code", (tag.span(af.code, class: "admin-mono") if af.code.present?)) %>
+            <%= admin_detail_row("Slug", (tag.span(af.slug, class: "admin-mono") if af.slug.present?)) %>
+            <%= admin_detail_row("API key", (tag.span(af.api_key, class: "admin-mono admin-break") if af.api_key.present?)) %>
+            <%= admin_detail_row("Created", (systime(af.created_at) if af.created_at)) %>
+          </tbody>
+        </table>
+      </div>
+
+      <%= render partial: 'admin/shared/extra_properties', locals: {object: af} %>
+    </div>
+
+    <div class="col-lg-4">
+      <% unless af.logo.blank? %>
+        <div class="card mb-4">
+          <div class="card-body text-center">
+            <img src="<%= cdn_image_url(af.logo, 240, 240, 0) %>" alt="<%= af.name %> logo" class="img-fluid"/>
+          </div>
         </div>
-        <div class="card-body">
-          <table class="table table-sm" style="margin-bottom: 0">
-            <tbody>
-            <%= obj_property @affiliate, :payment_terms %>
-            <%= obj_property @affiliate, :tax_id %>
-            <%= obj_property(@affiliate, :transaction_fee) { |x| number_to_currency(x) } %>
-            <%= obj_property(@affiliate, :transaction_percent) { |x| "#{x}%" } %>
-            <%= obj_property(@affiliate, :discount_percent) { |x| "#{x}%" } %>
-            <%= obj_property(@affiliate, :markup_percent) { |x| "#{x}%" } %>
-            </tbody>
-          </table>
+      <% end %>
+
+      <div class="card mb-4">
+        <div class="card-header">Status</div>
+        <div class="card-body d-flex flex-wrap gap-1">
+          <% flags.each do |label, color| %>
+            <span class="badge text-bg-<%= color %>"><%= label %></span>
+          <% end %>
         </div>
       </div>
 
-      <h4>Flags</h4>
+      <div class="card mb-4">
+        <div class="card-header">Billing</div>
+        <table class="table table-sm summary admin-details admin-details-narrow mb-0">
+          <tbody>
+            <%= admin_detail_row("Payment terms", af.payment_terms) %>
+            <%= admin_detail_row("Tax ID", af.tax_id) %>
+            <%= admin_detail_row("Transaction fee", (number_to_currency(af.transaction_fee) if af.transaction_fee)) %>
+            <%= admin_detail_row("Transaction %", pct.(af.transaction_percent)) %>
+            <%= admin_detail_row("Discount %", pct.(af.discount_percent)) %>
+            <%= admin_detail_row("Markup %", pct.(af.markup_percent)) %>
+          </tbody>
+        </table>
+      </div>
 
-      <% if @affiliate.active %>
-        <span class="badge text-bg-success">active</span> &nbsp;
-      <% else %>
-        <span class="badge text-bg-danger">disabled</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.featured %>
-        <span class="badge text-bg-warning">featured</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.disable_invoicing %>
-        <span class="badge text-bg-warning">NO Invoicing</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.free_shipping %>
-        <span class="badge text-bg-warning">FREE Shipping</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.tax_exempt %>
-        <span class="badge text-bg-warning">Tax Exempt</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.enable_edi %>
-        <span class="badge text-bg-info">EDI</span> &nbsp;
-      <% end %>
-
-      <% if @affiliate.has_attribute?(:tracks_inventory) && @affiliate.tracks_inventory %><%# the column comes from rhombus_store %>
-        <span class="badge text-bg-success">Tracks Inventory</span>
-      <% end %>
-
-      <% if @affiliate.requires_approval %>
-        <span class="badge text-bg-danger">Requires Approval</span> &nbsp;
-      <% end %>
-
-      <hr>
-
-      <% if @affiliate.categories.length > 0 %>
-        <h4>Categories</h4>
-        <ul>
-          <% @affiliate.categories.each do |cat| %>
-            <li><%= cat.name %></li>
+      <div class="card mb-4">
+        <div class="card-header">Categories</div>
+        <div class="card-body d-flex flex-wrap gap-1">
+          <% if af.categories.any? %>
+            <% af.categories.each do |cat| %>
+              <span class="badge text-bg-secondary"><%= cat.name %></span>
+            <% end %>
+          <% else %>
+            <span class="light">None</span>
           <% end %>
-        </ul>
-      <% end %>
+        </div>
+      </div>
     </div>
   </div>
 <% end %>

@@ -841,3 +841,5 @@ form.categories li { margin: 5px; }
 .admin-main table.admin-details > tbody > tr:last-child > td { border-bottom: 0; }
 .admin-mono { font-family: var(--bs-font-monospace); font-size: 0.8125rem; }
 .admin-break { overflow-wrap: anywhere; }
+.admin-main table.admin-details.admin-details-narrow > tbody > tr > td:nth-child(1) { width: 8.5rem; }
+.admin-main .card-body > :last-child { margin-bottom: 0; }

@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.09.7"
+    VERSION = "2026.12.09.8"
 
     BASE_PATH = "/rhombus/admin".freeze
 

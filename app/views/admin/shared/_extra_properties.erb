@@ -1,11 +1,12 @@
 <% if object.extra_properties.length > 0 %>
-  <h4>Extra Properties</h4>
-  <table class="table table-sm table-bordered summary">
-    <% object.extra_properties.each do |ep| %>
-      <tr>
-        <td class="key" nowrap><%= ep.name %></td>
-        <td><%= ep.value.gsub("\n", "<br>").html_safe unless ep.value.nil? %></td>
-      </tr>
-    <% end %>
-  </table>
+  <div class="card mb-4">
+    <div class="card-header">Extra properties</div>
+    <table class="table table-sm summary admin-details mb-0">
+      <tbody>
+        <% object.extra_properties.each do |ep| %>
+          <%= admin_detail_row(ep.name, (simple_format(ep.value, {}, wrapper_tag: "div") if ep.value.present?)) %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 <% end %>
