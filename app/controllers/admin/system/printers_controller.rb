@@ -78,8 +78,11 @@ class Admin::System::PrintersController < Admin::BaseController
     params.require(:printer).permit!
   end
 
+  SORT_COLUMNS = %w[name model location preferred_format print_count].freeze
+
+  # Only known columns reach ORDER BY: params[:sort] used to go in unchecked.
   def sort_column
-    params[:sort] || "name"
+    SORT_COLUMNS.include?(params[:sort]) ? params[:sort] : "name"
   end
 
   def sort_direction
