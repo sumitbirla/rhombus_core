@@ -1,39 +1,62 @@
 <%= render 'admin/shared/error_messages', object: nil %>
 
-<%# The hidden passkey form must sit inside the controller's element, so the
-    controller wraps the card, the link and the form. %>
+<%#
+  Passkey first, to encourage passkeys; "Use email and password instead"
+  switches to the password form. The password form opens first after a failed
+  password sign-in (flash[:login_method]), and the passkey-login controller
+  opens it when the browser can't do passkeys.
+
+  The hidden passkey form must sit inside the controller's element, so the
+  controller wraps the card and the form.
+%>
+<% password_first = flash[:login_method] == 'password' %>
+
 <div data-controller="passkey-login"
      data-passkey-login-challenge-value="<%= session[:authentication_challenge] %>"
      data-passkey-login-rp-id-value="<%= Rails.configuration.webauthn_rpid %>">
 <div class="card shadow-sm">
   <div class="card-body p-4">
-    <h1 class="h5 mb-3">Please sign in</h1>
+    <h1 class="h5 mb-3">Sign in</h1>
 
-    <%= form_tag admin_sessions_path do %>
-      <input type="hidden" name="redirect" value="<%= params[:redirect] %>"/>
-      <div class="mb-3">
-        <%= label_tag :email, "Email address", class: "form-label" %>
-        <%= email_field_tag :email, params[:email], class: "form-control", autocomplete: "username webauthn", autofocus: true %>
+    <div data-passkey-login-target="passkeySection" <%= 'hidden' if password_first %>>
+      <p class="text-body-secondary small mb-3">
+        Use the passkey saved on this computer, your phone or your security key.
+      </p>
+      <button type="button" class="btn btn-primary btn-lg w-100" data-action="passkey-login#signIn" data-passkey-login-target="button">
+        <i class="fa-solid fa-key"></i> Sign in with a passkey
+      </button>
+      <button type="button" class="btn btn-link btn-sm w-100 mt-3" data-action="passkey-login#showPassword">
+        Use email and password instead
+      </button>
+    </div>
+
+    <div data-passkey-login-target="passwordSection" <%= 'hidden' unless password_first %>>
+      <%= form_tag admin_sessions_path do %>
+        <input type="hidden" name="redirect" value="<%= params[:redirect] %>"/>
+        <div class="mb-3">
+          <%= label_tag :email, "Email address", class: "form-label" %>
+          <%= email_field_tag :email, params[:email].presence || flash[:login_email], class: "form-control", autocomplete: "username", autofocus: password_first %>
+        </div>
+        <div class="mb-3">
+          <%= label_tag :password, "Password", class: "form-label" %>
+          <%= password_field_tag :password, nil, class: "form-control", autocomplete: "current-password" %>
+        </div>
+        <%= button_tag "Sign in", class: "btn btn-primary w-100",
+                       data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Signing in…" } %>
+      <% end %>
+
+      <div class="d-flex justify-content-between mt-3 small">
+        <button type="button" class="btn btn-link btn-sm p-0" data-action="passkey-login#showPasskey" data-passkey-login-target="passkeyLink">
+          <i class="fa-solid fa-key"></i> Use a passkey instead
+        </button>
+        <%= link_to "Forgot password?", admin_password_reset_path, class: "ms-auto" %>
       </div>
-      <div class="mb-3">
-        <%= label_tag :password, "Password", class: "form-label" %>
-        <%= password_field_tag :password, nil, class: "form-control", autocomplete: "current-password" %>
-      </div>
-      <%= button_tag "Sign in with password", class: "btn btn-primary w-100",
-                     data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Signing in…" } %>
-    <% end %>
-
-    <div class="admin-divider my-3"><span>or</span></div>
-
-    <button type="button" class="btn btn-outline-secondary w-100" data-action="passkey-login#signIn" data-passkey-login-target="button">
-      <i class="fa-solid fa-key"></i> Sign in with a passkey
-    </button>
+    </div>
   </div>
 </div>
 
-<p class="text-center mt-3"><%= link_to "Forgot password?", admin_password_reset_path %></p>
-
 <form id="form-passkey-login" action="/admin/passkey_login" method="post" data-passkey-login-target="form" hidden>
+  <input type="hidden" name="redirect" value="<%= params[:redirect] %>"/>
   <input type="hidden" name="id"/>
   <input type="hidden" name="authenticatorData"/>
   <input type="hidden" name="clientDataJSON"/>

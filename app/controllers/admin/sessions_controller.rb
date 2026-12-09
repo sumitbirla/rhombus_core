@@ -33,7 +33,9 @@ class Admin::SessionsController < Admin::BaseController
       redirect_to user.role.landing_page.presence || admin_root_path
     else
       flash[:error] = "Invalid email or password"
-      redirect_to admin_login_path
+      flash[:login_method] = "password"  # reopen the password form, not the passkey one
+      flash[:login_email] = params[:email].to_s.first(254)
+      redirect_to admin_login_path(redirect: params[:redirect].presence)
     end
   end
 

@@ -1,16 +1,43 @@
 import { Controller } from "@hotwired/stimulus"
 
-// "Sign in with a passkey" on admin/sessions/new. Asks the browser for a
-// WebAuthn assertion against the session's challenge and posts it, base64
-// encoded, to /admin/passkey_login through the hidden form target.
+// The admin login page (admin/sessions/new). A passkey is the main way in;
+// "Use email and password instead" swaps in the password form, and "Use a
+// passkey instead" swaps back. Browsers without passkeys get the password form.
+//
+// signIn asks the browser for a WebAuthn assertion against the session's
+// challenge and posts it, base64 encoded, to /admin/passkey_login through the
+// hidden form target.
 export default class extends Controller {
-  static targets = ["form", "button"]
+  static targets = ["form", "button", "passkeySection", "passwordSection", "passkeyLink"]
   static values = { challenge: String, rpId: String }
+
+  connect() {
+    if (!window.PublicKeyCredential || !navigator.credentials?.get) {
+      this.passkeyLinkTarget.hidden = true
+      this.showPassword()
+    }
+  }
+
+  showPassword() {
+    this.passkeySectionTarget.hidden = true
+    this.passwordSectionTarget.hidden = false
+    this.passwordSectionTarget.querySelector("input[type=email]")?.focus()
+  }
+
+  showPasskey() {
+    this.passwordSectionTarget.hidden = true
+    this.passkeySectionTarget.hidden = false
+    this.buttonTarget.focus()
+  }
 
   async signIn() {
     const original = this.buttonTarget.innerHTML
+    const restore = () => {
+      this.buttonTarget.disabled = false
+      this.buttonTarget.innerHTML = original
+    }
     this.buttonTarget.disabled = true
-    this.buttonTarget.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in…'
+    this.buttonTarget.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Follow the prompt on your device…'
 
     let assertion
     try {
@@ -25,14 +52,14 @@ export default class extends Controller {
         }
       })
     } catch (error) {
-      // Cancelled or timed out: the challenge is single-use, so reload for a new one.
-      window.location.reload()
+      // Cancelled or timed out. The challenge stays valid until the page is
+      // reloaded, so the button can simply be used again.
+      restore()
       return
     }
 
     if (!assertion) {
-      this.buttonTarget.disabled = false
-      this.buttonTarget.innerHTML = original
+      restore()
       return
     }
 
