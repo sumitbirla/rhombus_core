@@ -1,16 +1,29 @@
+<%
+  # Defaults keep every column, as the user page's Logs tab expects.
+  show_type = local_assigns.fetch(:show_type, true)
+  data_columns = local_assigns.fetch(:data_columns, [true, true, true])
+  events = { "Session" => { "created" => "Signed in", "destroyed" => "Signed out" } }
+  event = events.dig(log.loggable_type, log.event.to_s) || log.event.to_s.humanize
+%>
 <tr>
-  <td><%= systime_short log.timestamp %></td>
-  <td>
-    <% unless log.user.nil? %>
+  <td class="text-nowrap"><%= systime_short log.timestamp %></td>
+  <td class="text-nowrap">
+    <% if log.user %>
       <%= link_to log.user, admin_system_user_path(log.user, q: 'logs') %>
+    <% elsif log.user_id %>
+      <span class="light">User #<%= log.user_id %></span>
     <% else %>
-      User: <%= log.user_id %>
+      <span class="light">—</span>
     <% end %>
   </td>
-  <td><%= log.ip_address %></td>
-  <td><%= log.loggable_type %></td>
-  <td><%= log.event %></td>
-  <td><%= log.data1 %></td>
-  <td><%= log.data2 %></td>
-  <td><%= log.data3 %></td>
+  <td class="admin-mono small text-truncate" style="max-width: 12rem;" title="<%= log.ip_address %>"><%= log.ip_address %></td>
+  <% if show_type %>
+    <td><%= log.loggable_type %></td>
+  <% end %>
+  <td class="text-nowrap"><%= event %></td>
+  <% [log.data1, log.data2, log.data3].each_with_index do |value, i| %>
+    <% if data_columns[i] %>
+      <td><%= value.presence || tag.span("—", class: "light") %></td>
+    <% end %>
+  <% end %>
 </tr>

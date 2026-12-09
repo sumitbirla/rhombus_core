@@ -1,30 +1,52 @@
-<h2>Logs</h2>
+<h2><i class="fa fa-list-ul"></i> Logs</h2>
 <hr>
 <%
-  type_list = Log.distinct(:loggable_type).pluck(:loggable_type)
+  type_counts = Log.group(:loggable_type).count
+  current_type = type_counts.keys.find { |t| t.casecmp?(params[:type].to_s) }
+
+  # What data1..data3 hold for each type (see User#record_login and the
+  # shipments controller's print logging); nil drops an unused column.
+  data_labels = {
+    "Session" => ["Signed in to", "Platform", "Browser"],
+    "Printer" => ["Label / job", "Quantity", "Printer"],
+    "Invoice" => ["Detail", nil, nil]
+  }
+  labels = data_labels.fetch(current_type, ["Data 1", "Data 2", "Data 3"])
 %>
 
 <ul class="nav nav-tabs mb-3">
-  <% type_list.each do |type| %>
+  <li class="nav-item">
+    <a class="nav-link <%= "active" if current_type.nil? %>" href="<%= admin_system_logs_path %>"><%= tab_count "All", type_counts.values.sum %></a>
+  </li>
+  <% type_counts.sort.each do |type, count| %>
     <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:type] == type %>" href="<%= admin_system_logs_path(type: type) %>"><%= type %></a></li>
+      <a class="nav-link <%= "active" if type == current_type %>" href="<%= admin_system_logs_path(type: type) %>"><%= tab_count type, count %></a>
+    </li>
   <% end %>
 </ul>
 
 
 <%= will_paginate @logs %>
 <table class="table table-striped table-sm">
-  <tr>
-    <th><%= sortable "timestamp" %></th>
-    <th><%= sortable "core_users.name", "Name" %></th>
-    <th><%= sortable "ip_address" %></th>
-    <td><%= sortable "loggable_type", "Entity" %>
-    <th><%= sortable "event" %></th>
-    <th><%= sortable "data1" %></th>
-    <th><%= sortable "data2" %></th>
-    <th><%= sortable "data3" %></th>
-  </tr>
-  <%= render @logs %>
+  <thead>
+    <tr>
+      <th><%= sortable "timestamp", "When" %></th>
+      <th><%= sortable "core_users.name", "User" %></th>
+      <th><%= sortable "ip_address", "IP address" %></th>
+      <% if current_type.nil? %>
+        <th><%= sortable "loggable_type", "Type" %></th>
+      <% end %>
+      <th><%= sortable "event" %></th>
+      <% labels.each_with_index do |label, i| %>
+        <% if label %>
+          <th><%= sortable "data#{i + 1}", label %></th>
+        <% end %>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <%= render partial: "admin/system/logs/log", collection: @logs, locals: { show_type: current_type.nil?, data_columns: labels.map(&:present?) } %>
+  </tbody>
 </table>
 
 
@@ -32,11 +54,11 @@
 
 
 <% content_for :title do %>
-  Recent Logins
+  Logs
 <% end %>
 
 
 <% content_for :breadcrumbs do %>
   <li><a href="#">System</a></li>
-  <li class="active">Recent Logins</li>
+  <li class="active">Logs</li>
 <% end %>
