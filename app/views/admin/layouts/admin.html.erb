@@ -67,7 +67,7 @@
     </form>
 
     <ul class="nav" id="side-menu">
-      <li><a href="<%= current_user.role.landing_page %>"><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
+      <li><a href="<%= current_user.role.landing_page.presence || admin_root_path %>"><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
 
       <%= render "admin/shared/astrology_menu" if (Rails.configuration.modules.include?(:astrology) && current_user.has_any_permission?('Astrology')) %>
       <%= render "admin/shared/billing_menu" if (Rails.configuration.modules.include?(:billing) && current_user.has_any_permission?('Billing')) %>

@@ -30,7 +30,7 @@ class Admin::SessionsController < Admin::BaseController
         return
       end
 
-      redirect_to user.role.landing_page || admin_root_path
+      redirect_to user.role.landing_page.presence || admin_root_path
     else
       flash[:error] = "Invalid email or password"
       redirect_to admin_login_path
@@ -102,7 +102,7 @@ class Admin::SessionsController < Admin::BaseController
       return
     end
 
-    redirect_to cred.user.role.landing_page || admin_root_path
+    redirect_to cred.user.role.landing_page.presence || admin_root_path
   end
 
   def destroy
