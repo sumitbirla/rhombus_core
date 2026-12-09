@@ -798,3 +798,6 @@ form.categories li { margin: 5px; }
 .admin-account-rename > summary { list-style: none; }
 .admin-account-rename > summary::-webkit-details-marker { display: none; }
 .admin-account-rename[open] > summary { display: none; }
+
+/* Card-based edit forms (admin/system/users/edit) */
+.admin-main form.admin-edit { max-width: 76rem; }

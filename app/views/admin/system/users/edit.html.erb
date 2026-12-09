@@ -10,45 +10,76 @@
   </ul>
 <% end %>
 
-<%= simple_form_for [:admin, :system, @user], html: { class: "row" } do |f| %>
+<%
+  # Status: the values users actually have. The old list had "deactived" and
+  # no "deactivated", so editing a deactivated user preselected "active".
+  statuses = (%w[active pending suspended deactivated] + [@user.status]).compact_blank.uniq
+  time_zones = ActiveSupport::TimeZone.us_zones.map(&:name)
+  time_zones += [@user.time_zone] if @user.time_zone.present? && !time_zones.include?(@user.time_zone)
+%>
 
-  <div class="col-md-6">
-    <%= f.input :password_digest, as: :hidden %>
-    <%= f.input :name, input_html: { data: { autoselect: (true unless @user.persisted?) } } %>
-    <%= f.association :domain %>
-    <%= f.association :role %>
-    <%= f.input :tag_list, as: :tags %>
-    <%= f.association :affiliate, collection: Affiliate.where(active: true).order(:name), input_html: { class: 'chosen-select' } %>
-    <%= f.input :email %>
-    <%= f.input :phone %>
-    <%= f.input :birth_date, as: :datepicker %>
-    <%= f.input :gender, collection: ['male', 'female'] %>
-    <%= f.input :avatar_url %>
-    <%= f.input :vip %>
-  </div>
+<%= simple_form_for [:admin, :system, @user], admin_layout: :vertical, html: { class: "admin-edit" } do |f| %>
+  <div class="row g-4">
 
-  <div class="col-md-6">
-    <%= f.input :status, as: :select, collection: ['active', 'pending', 'suspended', 'deactived', 'Z'] %>
+    <div class="col-lg-7">
+      <div class="card mb-4">
+        <div class="card-header">Profile</div>
+        <div class="card-body row g-3">
+          <%= f.input :name, wrapper_html: { class: "col-md-6 mb-0" }, input_html: { data: { autoselect: (true unless @user.persisted?) } } %>
+          <%= f.input :email, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :phone, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :location, wrapper_html: { class: "col-md-6 mb-0" }, placeholder: "City, state" %>
+          <%= f.input :birth_date, as: :datepicker, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :gender, collection: ['male', 'female'], wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :avatar_url, label: "Avatar URL", wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
 
-    <%= f.input :pin %>
-    <%= f.input :referral_key %>
-    <%= f.input :locale %>
-    <%= f.input :location %>
-    <%= f.input :time_zone %>
-
-    <div class="row mb-3">
-      <label class="col-sm-3 col-form-label text-sm-end" for="password">Password</label>
-      <div class="col-sm-9">
-        <input class="form-control" type="password" name="password" id="password" autocomplete="new-password">
-        <div class="form-text">Leave blank to keep the current password.</div>
+      <div class="card mb-4">
+        <div class="card-header">Preferences</div>
+        <div class="card-body row g-3">
+          <%= f.input :time_zone, collection: time_zones, include_blank: "Not set", wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :locale, wrapper_html: { class: "col-md-6 mb-0" }, placeholder: "en-US" %>
+        </div>
       </div>
     </div>
+
+    <div class="col-lg-5">
+      <div class="card mb-4">
+        <div class="card-header">Access</div>
+        <div class="card-body row g-3">
+          <%= f.input :status, collection: statuses, include_blank: false, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.association :role, include_blank: false, wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.association :domain, include_blank: false, wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.association :affiliate, collection: Affiliate.where(active: true).order(:name), input_html: { class: 'chosen-select' }, wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :tag_list, as: :tags, label: "Tags", wrapper_html: { class: "col-12 mb-0" } %>
+          <%= f.input :vip, label: "VIP", wrapper_html: { class: "col-12 mb-0" } %>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header">Sign-in</div>
+        <div class="card-body row g-3">
+          <div class="col-12">
+            <label class="form-label" for="password"><%= @user.persisted? ? "New password" : "Password" %></label>
+            <input class="form-control" type="password" name="password" id="password" autocomplete="new-password">
+            <div class="form-text">
+              <%= @user.persisted? ? "Leave blank to keep the current password." : "Leave blank to have them set one with “Forgot password?”." %>
+            </div>
+          </div>
+          <%= f.input :pin, label: "PIN", wrapper_html: { class: "col-md-6 mb-0" } %>
+          <%= f.input :referral_key, wrapper_html: { class: "col-md-6 mb-0" } %>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <div class="col-md-12">
-    <%= button_tag "Save changes", :class => "btn btn-primary", data: {disable_with: "<i class='fa fa-spinner fa-spin'></i> Please wait ..."} %>
+  <div class="d-flex gap-2">
+    <%= button_tag (@user.persisted? ? "Save changes" : "Create user"), class: "btn btn-primary",
+                   data: { disable_with: "<i class='fa-solid fa-spinner fa-spin'></i> Saving…" } %>
+    <%= link_to "Cancel", (@user.persisted? ? admin_system_user_path(@user) : admin_system_users_path), class: "btn btn-outline-secondary" %>
   </div>
-
 <% end %>
 
 
