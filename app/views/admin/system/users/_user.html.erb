@@ -1,14 +1,12 @@
 <tr>
   <td><%= link_to user.name, admin_system_user_path(user) %></td>
-  <td><%= user.email %>
+  <td><%= user.email %></td>
   <td><%= user.role.name %></td>
   <td><%= systime_short user.created_at %></td>
   <td><%= user.status %></td>
   <td class="actions">
     <%= row_icon_link :edit, edit_admin_system_user_path(user) %>
-    <%= row_icon_link :delete,
-                {action: "destroy", id: user.id},
-                method: :delete,
-                data: {confirm: "Are you sure?"} %>
+    <%= row_icon_link :delete, admin_system_user_path(user), method: :delete,
+                      data: { confirm: "Delete user #{user.name} (#{user.email})?" } %>
   </td>
 </tr>

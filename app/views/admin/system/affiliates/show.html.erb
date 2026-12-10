@@ -263,18 +263,22 @@
 
       <%= will_paginate purchase_orders %>
       <table class="table table-striped table-sm">
-        <th></th>
-        <th>Order #</th>
-        <th>Supplier</th>
-        <th class="text-center">Issue Date</th>
-        <th class="text-center">Due Date</th>
-        <th class="text-center">Received</th>
-        <th class="text-center">Amount</th>
-        <th class="text-center">Status</th>
-        <th></th>
-        <% for po in purchase_orders %>
-          <%= render 'admin/inventory/purchase_orders/purchase_order', purchase_order: po %>
-        <% end %>
+        <thead>
+        <tr>
+          <th><input type="checkbox" id="chkAll" class="d-none d-md-inline-block"/></th>
+          <th>PO #</th>
+          <th>Supplier</th>
+          <th class="text-center">Issue Date</th>
+          <th class="text-center">Due Date</th>
+          <th class="text-center">Received</th>
+          <th class="text-end">Amount</th>
+          <th class="text-center">Status</th>
+          <th class="d-none d-md-table-cell"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <%= render partial: 'admin/inventory/purchase_orders/purchase_order', collection: purchase_orders, as: :purchase_order %>
+        </tbody>
       </table>
 
       <%= render 'admin/shared/table_summary', data: purchase_orders %>
@@ -334,19 +338,22 @@
         <input type="hidden" name="email_address" value=""/>
 
         <table class="table table-striped table-sm">
+          <thead>
           <tr>
             <th><input type="checkbox" id="chkAll"/></th>
             <th>ID</th>
-            <th>Date</th>
-            <th>User</th>
-            <th>Item</th>
-            <th>External ID</th>
+            <th>Post Date</th>
+            <th>Invoicer</th>
+            <th>Invoicee</th>
             <th class="text-end">Amount</th>
             <th class="text-center">Due Date</th>
             <th class="text-center">Paid?</th>
-            <th></th>
+            <th class="actions"></th>
           </tr>
+          </thead>
+          <tbody>
           <%= render partial: 'admin/billing/invoices/invoice', collection: invoices %>
+          </tbody>
         </table>
       </form>
 
@@ -360,18 +367,20 @@
       <%= will_paginate ba_list %>
 
       <table class="table table-striped table-sm">
+        <thead>
         <tr>
-          <th>ID</th>
           <th>Dropshipper</th>
           <th>Seller</th>
-          <th>Dropshipper Fee</th>
-          <th>Seller Fee</th>
-          <th>Percent of MSRP</th>
-          <th class="text-center">Invoice Seller?</th>
-          <th>Created</th>
-          <th>&nbsp;</th>
+          <th class="text-end">Dropshipper fee</th>
+          <th class="text-end">Seller fee</th>
+          <th class="text-end">% of MSRP</th>
+          <th>Options</th>
+          <th class="actions"></th>
         </tr>
-        <%= render partial: 'admin/billing/billing_arrangements/billing_arrangement', collection: ba_list %>
+        </thead>
+        <tbody>
+        <%= render partial: 'admin/billing/billing_arrangements/billing_arrangement', collection: ba_list.includes(:affiliate, :seller) %>
+        </tbody>
       </table>
 
 
@@ -415,7 +424,7 @@
         <% end %>
       </table>
 
-    <% elsif params[:q] == "edi" %>
+    <% elsif params[:q] == "edi" && defined?(EdiTask) %>
 
       <table class="table table-striped table-sm">
         <tr>
@@ -439,16 +448,19 @@
     <% elsif params[:q] == "users" %>
 
       <table class="table table-striped table-sm">
+        <thead>
         <tr>
-          <th>ID</th>
           <th>Name</th>
           <th>Email</th>
           <th>Role</th>
           <th>Created</th>
-          <th><%= sortable "status" %></th>
+          <th>Status</th>
           <th class="actions">&nbsp;</th>
         </tr>
-        <%= render partial: 'admin/system/users/user', collection: @affiliate.users %>
+        </thead>
+        <tbody>
+        <%= render partial: 'admin/system/users/user', collection: @affiliate.users.includes(:role).order(:name) %>
+        </tbody>
       </table>
 
       <%= link_to new_admin_system_user_path(affiliate_id: @affiliate.id), class: 'btn btn-sm btn-outline-secondary' do %>
