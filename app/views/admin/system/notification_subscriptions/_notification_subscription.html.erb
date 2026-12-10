@@ -14,9 +14,9 @@
   <td class="text-center"><%= tick(ns.web_push) %></td>
   <td class="text-center"><%= tick(ns.mobile_push) %></td>
   <td class="text-center"><%= tick(ns.slack) %></td>
-  <td class="text-end">
-    <%= link_to "edit", edit_admin_system_notification_subscription_path(ns, ret: request.fullpath) %> &nbsp;
-    <%= link_to "delete",
+  <td class="actions text-end">
+    <%= row_icon_link :edit, edit_admin_system_notification_subscription_path(ns, ret: request.fullpath) %>
+    <%= row_icon_link :delete,
                 admin_system_notification_subscription_path(ns),
                 method: :delete,
                 data: {confirm: "Are you sure?"} %>

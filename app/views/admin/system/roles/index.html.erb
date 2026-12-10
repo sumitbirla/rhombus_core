@@ -22,8 +22,8 @@
       <td class="text-center"><%= link_to number_with_delimiter(role.users.count), admin_system_users_path(role_id: role.id) %></td>
       <td><%= role.landing_page %></td>
       <td class="actions ralign">
-        <%= link_to "edit", edit_admin_system_role_path(role) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_system_role_path(role) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: role.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

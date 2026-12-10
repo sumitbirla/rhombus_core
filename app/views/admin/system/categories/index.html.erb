@@ -31,9 +31,9 @@
         <% end %>
       </td>
       <td class="actions">
-        <%= link_to "new item", new_admin_system_category_path(type: params[:type], parent_id: cat.id) %> &nbsp;
-        <%= link_to "edit", edit_admin_system_category_path(cat) %> &nbsp;
-        <%= link_to "delete",
+        <%= link_to "new item", new_admin_system_category_path(type: params[:type], parent_id: cat.id) %> 
+        <%= row_icon_link :edit, edit_admin_system_category_path(cat) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: cat.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>
@@ -48,8 +48,8 @@
         <td><%= child.slug %></td>
         <td><%= raw tick !child.hidden %></td>
         <td class="actions">
-          <%= link_to "edit", edit_admin_system_category_path(child) %> &nbsp;
-          <%= link_to "delete",
+          <%= row_icon_link :edit, edit_admin_system_category_path(child) %>
+          <%= row_icon_link :delete,
                       {action: "destroy", id: child.id},
                       method: :delete,
                       data: {confirm: "Are you sure?"} %>
@@ -66,8 +66,8 @@
           <td><%= gchild.slug %></td>
           <td><%= raw tick !gchild.hidden %></td>
           <td class="actions">
-            <%= link_to "edit", edit_admin_system_category_path(gchild) %> &nbsp;
-            <%= link_to "delete",
+            <%= row_icon_link :edit, edit_admin_system_category_path(gchild) %>
+            <%= row_icon_link :delete,
                         {action: "destroy", id: gchild.id},
                         method: :delete,
                         data: {confirm: "Are you sure?"} %>

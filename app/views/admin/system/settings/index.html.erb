@@ -45,8 +45,8 @@
               <% end %>
             </td>
             <td class="actions">
-              <%= link_to "edit", edit_admin_system_setting_path(setting) %>
-              <%= link_to "delete",
+              <%= row_icon_link :edit, edit_admin_system_setting_path(setting) %>
+              <%= row_icon_link :delete,
                           {action: "destroy", id: setting.id},
                           method: :delete,
                           data: {confirm: "Delete the setting \"#{setting.key}\"?"} %>

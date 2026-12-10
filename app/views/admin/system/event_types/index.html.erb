@@ -19,9 +19,9 @@
       <td><code><%= et %></code></td>
       <td class="text-center"><%= number_with_delimiter(NotificationSubscription.where(event_type_id: et.id).count) %></td>
       <td><%= et.description %></td>
-      <td class="text-end">
-        <%= link_to "edit", edit_admin_system_event_type_path(et) %> &nbsp;
-        <%= link_to "delete",
+      <td class="actions text-end">
+        <%= row_icon_link :edit, edit_admin_system_event_type_path(et) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: et.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

@@ -29,9 +29,9 @@
         <% end %>
       </td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_system_domain_path(domain) %> &nbsp;
+        <%= row_icon_link :edit, edit_admin_system_domain_path(domain) %>
         <% unless domain.default %>
-          <%= link_to "delete",
+          <%= row_icon_link :delete,
                       {action: "destroy", id: domain.id},
                       method: :delete,
                       data: {confirm: "Are you sure?"} %>

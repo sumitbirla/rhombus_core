@@ -56,8 +56,8 @@
       </td>
       <td class="actions">
         <% unless e.processed_at %>
-          <%= link_to "edit", edit_admin_system_event_path(e) %>
-          <%= link_to "delete",
+          <%= row_icon_link :edit, edit_admin_system_event_path(e) %>
+          <%= row_icon_link :delete,
                       {action: "destroy", id: e.id},
                       method: :delete,
                       data: {confirm: "Delete this #{type_name.humanize.downcase} event?"} %>

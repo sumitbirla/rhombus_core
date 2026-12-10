@@ -26,8 +26,8 @@
       </td>
       <td><%= notification.views.count %></td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_system_notification_path(notification) %> &nbsp;
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_system_notification_path(notification) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: notification.id},
                     method: :delete,
                     data: {confirm: "Are you sure?"} %>

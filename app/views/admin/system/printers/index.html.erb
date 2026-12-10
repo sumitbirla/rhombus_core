@@ -31,8 +31,8 @@
       </td>
       <td class="text-end"><%= number_with_delimiter(p.print_count) %></td>
       <td class="actions">
-        <%= link_to "edit", edit_admin_system_printer_path(p) %>
-        <%= link_to "delete",
+        <%= row_icon_link :edit, edit_admin_system_printer_path(p) %>
+        <%= row_icon_link :delete,
                     {action: "destroy", id: p.id},
                     method: :delete,
                     data: {confirm: "Delete the printer \"#{p.name}\"?"} %>

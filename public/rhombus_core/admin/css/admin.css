@@ -709,7 +709,7 @@ form.categories li { margin: 5px; }
   color: var(--bs-danger);
 }
 
-/* Edit / delete as icons (enhance/row_actions.js): a comfortable hit area,
+/* Edit / delete as icons (HtmlHelper#row_icon_link): a comfortable hit area,
    tooltip from the title. */
 .admin-main .table a.admin-row-icon {
   display: inline-flex;

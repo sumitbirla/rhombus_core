@@ -205,4 +205,23 @@ module HtmlHelper
     @base_path ||= Cache.setting(Rails.configuration.domain_id, :system, 'Static Files Url')
     @base_path + path
   end
+
+  ROW_ICONS = { edit: "fa-pen", delete: "fa-trash-can" }.freeze
+
+  # An edit or delete link in a table row, drawn as a small icon with the
+  # word as its tooltip and accessible name. Takes the same url and
+  # html_options as link_to, e.g.
+  #   row_icon_link :edit, edit_admin_store_product_path(p)
+  #   row_icon_link :delete, {action: "destroy", id: p.id}, method: :delete, data: {confirm: "Delete?"}
+  def row_icon_link(kind, url, html_options = {})
+    kind = kind.to_sym
+    label = kind.to_s.capitalize
+    options = html_options.dup
+    options[:class] = ["admin-row-icon", "admin-row-#{kind}", options[:class]].compact.join(" ")
+    options[:title] ||= label
+    options[:aria] = (options[:aria] || {}).merge(label: label)
+    link_to(url, options) do
+      tag.i(class: "fa-solid #{ROW_ICONS.fetch(kind)}", aria: { hidden: true })
+    end
+  end
 end
