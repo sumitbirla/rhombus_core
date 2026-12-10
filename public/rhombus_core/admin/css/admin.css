@@ -169,8 +169,7 @@ body.admin-dialog {
   font-weight: 500;
 }
 
-#side-menu > li > a > i:first-child,
-#side-menu > li > a > .glyphicon:first-child {
+#side-menu > li > a > i:first-child {
   width: 1.25rem;
   text-align: center;
   opacity: 0.8;
@@ -301,31 +300,18 @@ body.admin-dialog {
 
 .card {
   --bs-card-bg: var(--admin-surface);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-cap-bg: transparent;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.card > .card-header {
+  font-weight: 600;
 }
 
 .table {
   --bs-table-bg: var(--admin-surface);
   font-size: var(--bs-body-font-size);
-}
-
-.table > thead th {
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--bs-secondary-color);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.table > thead th a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Selected rows in lists with .multiselect check boxes. */
-.table > tbody > tr.highlight > * {
-  --bs-table-bg-state: var(--admin-highlight-row);
 }
 
 /* Sortable column headers (sortable helper adds .current.asc / .current.desc). */
@@ -354,13 +340,10 @@ label abbr[title="required"] {
 /* ------------------------------------------- app classes used in the views */
 
 .light { color: var(--bs-secondary-color); }
-.ralign { text-align: right; }
-.calign { text-align: center; }
 .numeric { width: 100px; }
 .short { width: 10%; }
 .icon-success { color: var(--bs-success); }
 .icon-danger { color: var(--bs-danger); }
-.table-summary { color: var(--bs-secondary-color); }
 
 table.summary > tbody > tr > td:nth-child(1) {
   font-weight: 600;
@@ -372,10 +355,8 @@ table.summary > tbody > tr > td:nth-child(1) {
   white-space: nowrap;
 }
 
-table.items td.dark-border { border-top: 1px solid var(--bs-emphasis-color); }
 form.categories ul { list-style-type: none; }
 form.categories li { margin: 5px; }
-#waveform { border: 1px solid var(--bs-border-color); margin-bottom: 8px; height: 128px; }
 
 .order-item-thumbnail {
   display: inline-block;
@@ -490,49 +471,14 @@ form.categories li { margin: 5px; }
   margin-bottom: 1.25rem;
 }
 
-.admin-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--bs-secondary-color);
-  font-size: 0.8rem;
-}
-
-.admin-divider::before,
-.admin-divider::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--bs-border-color);
-}
-
-/* ----------------------------------------------------------------- print */
-
-@media print {
-  .admin-topbar,
-  .admin-sidebar,
-  .admin-backdrop,
-  .breadcrumb,
-  table .actions,
-  .pagination,
-  .btn,
-  button {
-    display: none !important;
-  }
-
-  body.admin { background: #fff; }
-  .admin-main { padding: 0; }
-  .col-md-4, .col-md-6 { width: 50%; }
-}
+/* ------------------------------------------------------ cards and widgets */
 
 /* Coloured card headers (the old panel-success etc.): <div class="card card-success"> */
 .card-primary > .card-header { background-color: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
 .card-success > .card-header { background-color: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
 .card-info > .card-header { background-color: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }
 .card-warning > .card-header { background-color: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
-.card-danger > .card-header { background-color: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
 .card > .table, .card > .table-responsive > .table { margin-bottom: 0; }
-/* Dashboard stat cards: a big number in the header, a "View Details" footer link. */
-.admin-main .huge { font-size: 2.5rem; font-weight: 600; line-height: 1.1; }
 .admin-main .card > a { text-decoration: none; }
 
 /* Form fields that views write without Bootstrap's own classes (select_tag,
@@ -569,7 +515,7 @@ form.categories li { margin: 5px; }
 /* sales-chart controller */
 .sales-chart { position: relative; height: 320px; }
 
-/* ================================================================ polish */
+/* ------------------------------------------------------------ focus rings */
 
 /* One focus ring for every field and button. */
 .form-control:focus,
@@ -686,6 +632,7 @@ form.categories li { margin: 5px; }
   --bs-table-bg-state: var(--admin-row-hover);
 }
 
+/* Selected rows in lists with .multiselect check boxes. */
 .admin-main .table > tbody > tr.highlight > td {
   --bs-table-bg-state: var(--admin-highlight-row);
 }
@@ -733,7 +680,9 @@ form.categories li { margin: 5px; }
   background: var(--bs-danger-bg-subtle);
 }
 
+/* "N records | CSV" under a list. */
 .table-summary {
+  color: var(--bs-secondary-color);
   font-size: 0.8125rem;
   margin-top: -0.25rem;
 }
@@ -764,8 +713,7 @@ form.categories li { margin: 5px; }
 .admin-main .badge.text-bg-warning { background-color: var(--bs-warning-bg-subtle) !important; color: var(--bs-warning-text-emphasis) !important; }
 .admin-main .badge.text-bg-danger { background-color: var(--bs-danger-bg-subtle) !important; color: var(--bs-danger-text-emphasis) !important; }
 .admin-main .badge.text-bg-secondary,
-.admin-main .badge.text-bg-light,
-.admin-main .badge.text-bg-dark { background-color: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
+.admin-main .badge.text-bg-light { background-color: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important; }
 
 /* ----------------------------------------------------------------- forms */
 
@@ -791,15 +739,6 @@ form.categories li { margin: 5px; }
 
 .admin-main .nav-tabs .nav-link:not(.active) {
   color: var(--bs-secondary-color);
-}
-
-.card {
-  --bs-card-border-color: var(--bs-border-color);
-  --bs-card-cap-bg: transparent;
-}
-
-.card > .card-header {
-  font-weight: 600;
 }
 
 /* Pills and tabs whose links were written without .nav-link. */
@@ -833,7 +772,6 @@ form.categories li { margin: 5px; }
 .admin-main form.admin-edit.admin-edit-narrow { max-width: 48rem; }
 .admin-permissions > h3:first-child { margin-top: 0 !important; }
 .admin-permissions .table:last-child { margin-bottom: 0; }
-.admin-main .table.admin-wrap td { overflow-wrap: anywhere; }
 
 /* Compact timestamps (systime_short): one line, full time on hover. */
 .admin-time { white-space: nowrap; }
@@ -871,3 +809,22 @@ form.categories li { margin: 5px; }
 .admin-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .admin-main td.admin-printer-name { max-width: 22rem; }
 .admin-main td.admin-event-data { max-width: 24rem; }
+
+/* ----------------------------------------------------------------- print */
+
+@media print {
+  .admin-topbar,
+  .admin-sidebar,
+  .admin-backdrop,
+  .breadcrumb,
+  table .actions,
+  .pagination,
+  .btn,
+  button {
+    display: none !important;
+  }
+
+  body.admin { background: #fff; }
+  .admin-main { padding: 0; }
+  .col-md-4, .col-md-6 { width: 50%; }
+}

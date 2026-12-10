@@ -62,16 +62,6 @@ document.addEventListener("change", (event) => {
     window.location.assign(target.value)
   }
 
-  if (target.matches("select[data-switch-next]")) switchNext(target)
-
-  // data-clear-siblings: choosing a value in one of these fields clears the
-  // others beside it, so only one of them is ever sent.
-  if (target.matches("[data-clear-siblings]") && target.value !== "") {
-    for (const sibling of target.parentElement.children) {
-      if (sibling !== target && sibling.matches("[data-clear-siblings]")) sibling.value = ""
-    }
-  }
-
   if (target.id) updateDependents(target)
 
   // <select data-copy-to="selector">: copies the chosen value into those fields.
@@ -110,20 +100,7 @@ function updateDependents(field) {
   })
 }
 
-// <select data-switch-next>: in the element after the select's parent (the
-// next table cell or column), only the children whose class names include
-// the selected value are shown.
-function switchNext(select) {
-  const panels = select.parentElement.nextElementSibling
-  if (!panels) return
-  for (const child of panels.children) {
-    child.hidden = !(select.value && child.classList.contains(select.value))
-  }
-}
-
 function initDependents(root) {
-  root.querySelectorAll("select[data-switch-next]").forEach(switchNext)
-
   const ids = new Set()
   root.querySelectorAll("[data-show-when]").forEach((element) => ids.add(element.dataset.showWhen))
   ids.forEach((selector) => {
@@ -143,19 +120,6 @@ document.addEventListener("click", (event) => {
       const destroy = row.querySelector("input.destroy, input[name$='[_destroy]']")
       if (destroy) destroy.value = "true"
       row.hidden = true
-    }
-  }
-
-  // data-restore-row="#row": shows that row again and clears its _destroy field.
-  const restorer = event.target.closest("[data-restore-row]")
-  if (restorer) {
-    event.preventDefault()
-    const row = document.querySelector(restorer.dataset.restoreRow)
-    if (row) {
-      const destroy = row.querySelector("input.destroy, input[name$='[_destroy]']")
-      if (destroy) destroy.value = "false"
-      row.hidden = false
-      row.querySelectorAll("select[data-switch-next]").forEach(switchNext)
     }
   }
 
@@ -188,30 +152,11 @@ document.addEventListener("click", (event) => {
     const [selector, ...rest] = setter.dataset.setField.split("=")
     document.querySelectorAll(selector).forEach((field) => { field.value = rest.join("=") })
   }
-
 })
-
-// form.simple_form2: the submit button stays disabled until something changes.
-function serialize(form) {
-  return new URLSearchParams(new FormData(form)).toString()
-}
-
-function trackChanges(form) {
-  const initial = serialize(form)
-  const buttons = () => form.querySelectorAll("input[type=submit], button[type=submit], button:not([type])")
-  const update = () => {
-    const unchanged = serialize(form) === initial
-    buttons().forEach((button) => { button.disabled = unchanged })
-  }
-  form.addEventListener("input", update)
-  form.addEventListener("change", update)
-  update()
-}
 
 function init() {
   enhance(document)
   initDependents(document)
-  document.querySelectorAll("form.simple_form2").forEach(trackChanges)
 
   // [data-autoselect]: focus the field and select its text; [data-autofocus]:
   // just focus it (the layout's search box has the autofocus attribute).

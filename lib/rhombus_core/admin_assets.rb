@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.10.1"
+    VERSION = "2026.12.10.2"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -22,8 +22,6 @@ module RhombusCore
     BOOTSTRAP_CSS = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css".freeze
     BOOTSTRAP_JS = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js".freeze
     FONT_AWESOME_CSS = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css".freeze
-    # Maps Font Awesome 4 class names ("fa fa-sign-out", "fa-file-text-o") still used in views.
-    FONT_AWESOME_V4_SHIMS = "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/v4-shims.min.css".freeze
     STIMULUS = "https://cdn.jsdelivr.net/npm/@hotwired/stimulus@3.2.2/dist/stimulus.js".freeze
     TRIX = "https://cdn.jsdelivr.net/npm/trix@2.1.20/dist/trix.esm.min.js".freeze
 

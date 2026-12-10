@@ -21,7 +21,7 @@
       <td><%= raw tick role.super_user %></td>
       <td class="text-center"><%= link_to number_with_delimiter(role.users.count), admin_system_users_path(role_id: role.id) %></td>
       <td><%= role.landing_page %></td>
-      <td class="actions ralign">
+      <td class="actions text-end">
         <%= row_icon_link :edit, edit_admin_system_role_path(role) %>
         <%= row_icon_link :delete,
                     {action: "destroy", id: role.id},
