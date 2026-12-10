@@ -44,17 +44,20 @@ module Cache
     end
   end
 
+  # Active affiliates in the affiliate category with this slug. Empty when the
+  # category doesn't exist; that isn't cached, so creating it later takes effect.
   def self.affiliate_list(category_slug)
-    Rails.cache.fetch("affiliate-list-#{category_slug}") do
+    list = Rails.cache.fetch("affiliate-list-#{category_slug}", skip_nil: true) do
       cat = Category.find_by(slug: category_slug, entity_type: :affiliate)
-      Affiliate.order(:name).where(active: true, id: AffiliateCategory.select(:affiliate_id).where(category_id: cat.id)).load
+      Affiliate.order(:name).where(active: true, id: AffiliateCategory.select(:affiliate_id).where(category_id: cat.id)).load if cat
     end
+    list || Affiliate.none
   end
 
   def self.featured_affiliate(category_slug)
     Rails.cache.fetch("featured-affiliate-#{category_slug}") do
       cat = Category.find_by(slug: category_slug, entity_type: :affiliate)
-      Affiliate.where(active: true, featured: true, id: AffiliateCategory.select(:affiliate_id).where(category_id: cat.id)).first
+      Affiliate.where(active: true, featured: true, id: AffiliateCategory.select(:affiliate_id).where(category_id: cat.id)).first if cat
     end
   end
 
