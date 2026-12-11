@@ -19,7 +19,39 @@
 <%= tag_list(@user) %>
 <hr>
 
+<%
+  mods = Rails.configuration.modules
+  # [param, label, count] for admin/shared/record_tabs; Summary (nil) always shows.
+  tabs = [[nil, "Summary", nil]]
+  if mods.include? :store
+    tabs << ["orders", "Orders", Order.where(user_id: @user.id).where.not(status: "in cart").count]
+    tabs << ["autoship", "Auto Ship", AutoShipItem.where(user_id: @user.id).count]
+  end
+  tabs << ["tickets", "Tickets", Case.where(user_id: @user.id).count] if mods.include? :ticketing
+  if mods.include? :cms
+    tabs << ["pictures", "Photos", Picture.where(user_id: @user.id).count]
+    tabs << ["locations", "Locations", Location.where(user_id: @user.id).count]
+  end
+  if mods.include? :billing
+    tabs << ["cc", "Cards", PaymentMethod.where(user_id: @user.id).count]
+    tabs << ["payments", "Payments", Payment.where(user_id: @user.id).count]
+    tabs << ["subs", "Subscriptions", UserPackage.where(user_id: @user.id).count]
+  end
+  if mods.include?(:pbx) && (pbx_domain = PbxDomain.find_by(user_id: @user.id))
+    tabs << ["dids", "DIDs", PbxDid.where(pbx_domain_id: pbx_domain.id).count]
+    tabs << ["vm", "Voicemail", PbxVmMessage.where(domain: pbx_domain.name).count]
+    tabs << ["cdr", "Calls", PbxDbCdr.where(pbx_domain_id: pbx_domain.id).count]
+  end
+  tabs << ["notification_subscriptions", "Notifications", @user.notification_subscriptions.count]
+  tabs << ["logs", "Logs", Log.where(user_id: @user.id).count]
+  tabs << ["passkeys", "Passkeys", @user.webauthn_credentials.count]
 
+  q = params[:q].presence  # nil: Summary
+%>
+
+<%= render "admin/shared/record_tabs", tabs: tabs, current: q, url: ->(key) { admin_system_user_path(@user, q: key) } %>
+
+<% if q.nil? %>
 <%
   last_login = @user.last_login
   subscriptions = @user.notification_subscriptions.map { |s| s.event_type.name }
@@ -65,39 +97,8 @@
 
 
 <%= render partial: 'admin/shared/extra_properties', locals: {object: @user} %>
+<% end %>
 
-
-<%
-  mods = Rails.configuration.modules
-  # [param, label, count] for admin/shared/record_tabs.
-  tabs = []
-  if mods.include? :store
-    tabs << ["orders", "Orders", Order.where(user_id: @user.id).where.not(status: "in cart").count]
-    tabs << ["autoship", "Auto Ship", AutoShipItem.where(user_id: @user.id).count]
-  end
-  tabs << ["tickets", "Tickets", Case.where(user_id: @user.id).count] if mods.include? :ticketing
-  if mods.include? :cms
-    tabs << ["pictures", "Photos", Picture.where(user_id: @user.id).count]
-    tabs << ["locations", "Locations", Location.where(user_id: @user.id).count]
-  end
-  if mods.include? :billing
-    tabs << ["cc", "Cards", PaymentMethod.where(user_id: @user.id).count]
-    tabs << ["payments", "Payments", Payment.where(user_id: @user.id).count]
-    tabs << ["subs", "Subscriptions", UserPackage.where(user_id: @user.id).count]
-  end
-  if mods.include?(:pbx) && (pbx_domain = PbxDomain.find_by(user_id: @user.id))
-    tabs << ["dids", "DIDs", PbxDid.where(pbx_domain_id: pbx_domain.id).count]
-    tabs << ["vm", "Voicemail", PbxVmMessage.where(domain: pbx_domain.name).count]
-    tabs << ["cdr", "Calls", PbxDbCdr.where(pbx_domain_id: pbx_domain.id).count]
-  end
-  tabs << ["notification_subscriptions", "Notifications", @user.notification_subscriptions.count]
-  tabs << ["logs", "Logs", Log.where(user_id: @user.id).count]
-  tabs << ["passkeys", "Passkeys", @user.webauthn_credentials.count]
-
-  q = params[:q].presence || tabs.find { |t| t[2] > 0 }&.first || "logs"
-%>
-
-<%= render "admin/shared/record_tabs", tabs: tabs, current: q, url: ->(key) { admin_system_user_path(@user, q: key) } %>
 
 
 <% if q == "orders"
