@@ -1,7 +1,7 @@
 <div class="float-end d-flex gap-2 align-items-center">
   <form action="<%= admin_system_users_path %>" method="get" class="d-flex gap-2" data-autosubmit>
     <%= select_tag :role_id, options_from_collection_for_select(Role.all, :id, :name, params[:role_id]), prompt: 'All roles', class: "form-select form-select-sm w-auto" %>
-    <%= select_tag :status, options_for_select(User.distinct(:status).pluck(:status), params[:status]), prompt: 'Any status', class: "form-select form-select-sm w-auto" %>
+    <%= select_tag :status, options_for_select(User.distinct.order(:status).pluck(:status).compact_blank.map { |s| [s.capitalize, s] }, params[:status]), prompt: 'Any status', class: "form-select form-select-sm w-auto" %>
   </form>
   <%= link_to new_admin_system_user_path, class: 'btn btn-sm btn-outline-secondary' do %>
     <i class="fa fa-plus"></i> New user
