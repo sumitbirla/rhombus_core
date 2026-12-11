@@ -4,7 +4,8 @@
     <table class="table table-sm summary admin-details mb-0">
       <tbody>
         <% object.extra_properties.each do |ep| %>
-          <%= admin_detail_row(ep.name, (simple_format(ep.value, {}, wrapper_tag: "div") if ep.value.present?)) %>
+          <%# Names and values can be long unbroken strings (keys, URLs): let them wrap. %>
+          <%= admin_detail_row(tag.div(ep.name, class: "admin-break text-wrap"), (simple_format(ep.value, { class: "admin-break" }, wrapper_tag: "div") if ep.value.present?)) %>
         <% end %>
       </tbody>
     </table>
