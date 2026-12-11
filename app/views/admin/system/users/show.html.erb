@@ -69,7 +69,7 @@
 
 <%
   mods = Rails.configuration.modules
-  # [param, label, count]: tabs with records show in the bar; empty ones go under More.
+  # [param, label, count] for admin/shared/record_tabs.
   tabs = []
   if mods.include? :store
     tabs << ["orders", "Orders", Order.where(user_id: @user.id).where.not(status: "in cart").count]
@@ -95,28 +95,9 @@
   tabs << ["passkeys", "Passkeys", @user.webauthn_credentials.count]
 
   q = params[:q].presence || tabs.find { |t| t[2] > 0 }&.first || "logs"
-  shown, empty = tabs.partition { |key, _, count| count > 0 || key == q }
 %>
 
-<ul class="nav nav-tabs" role="tablist">
-  <% shown.each do |key, label, count| %>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if q == key %>" href="<%= admin_system_user_path(@user, q: key) %>"
-         <%= 'aria-current="page"'.html_safe if q == key %>><%= tab_count label, count %></a>
-    </li>
-  <% end %>
-  <% if empty.any? %>
-    <li class="nav-item dropdown">
-      <a class="nav-link dropdown-toggle text-body-secondary" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">More</a>
-      <ul class="dropdown-menu">
-        <li><h6 class="dropdown-header">Nothing recorded yet</h6></li>
-        <% empty.each do |key, label, _| %>
-          <li><%= link_to label, admin_system_user_path(@user, q: key), class: "dropdown-item" %></li>
-        <% end %>
-      </ul>
-    </li>
-  <% end %>
-</ul>
+<%= render "admin/shared/record_tabs", tabs: tabs, current: q, url: ->(key) { admin_system_user_path(@user, q: key) } %>
 
 
 <% if q == "orders"

@@ -1,0 +1,28 @@
+<%#
+  Tabs for a record's related lists. Tabs with records (and the open one)
+  show their count in the bar; empty ones are listed under More.
+
+  tabs:    [[key, label, count], ...]  count nil = always shown, no count
+  current: key of the open tab
+  url:     ->(key) { path for that tab }
+%>
+<% shown, empty = tabs.partition { |key, _, count| count.nil? || count > 0 || key == current } %>
+<ul class="nav nav-tabs" role="tablist">
+  <% shown.each do |key, label, count| %>
+    <li class="nav-item">
+      <a class="nav-link px-2 <%= "active" if key == current %>" href="<%= url.(key) %>"
+         <%= 'aria-current="page"'.html_safe if key == current %>><%= count ? tab_count(label, count) : label %></a>
+    </li>
+  <% end %>
+  <% if empty.any? %>
+    <li class="nav-item dropdown">
+      <a class="nav-link px-2 dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">More</a>
+      <ul class="dropdown-menu">
+        <li><h6 class="dropdown-header">Nothing recorded yet</h6></li>
+        <% empty.each do |key, label, _| %>
+          <li><%= link_to label, url.(key), class: "dropdown-item" %></li>
+        <% end %>
+      </ul>
+    </li>
+  <% end %>
+</ul>

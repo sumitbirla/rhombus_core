@@ -5,58 +5,27 @@
 <%= tag_list @affiliate %>
 <hr>
 
-<% mods = Rails.configuration.modules %>
+<%
+  mods = Rails.configuration.modules
+  # [param, label, count] for admin/shared/record_tabs; Summary (nil) always shows.
+  tabs = [[nil, "Summary", nil], ["users", "Users", @affiliate.users.count]]
+  tabs << ["campaigns", "Campaigns", AffiliateCampaign.where(affiliate_id: @affiliate.id).count] if mods.include? :marketing
+  if mods.include? :store
+    tabs << ["products", "Products", AffiliateProduct.where(affiliate_id: @affiliate.id).count]
+    tabs << ["orders", "Orders", Order.where(affiliate_id: @affiliate.id).where.not(status: "in cart").count]
+    tabs << ["po", "POs", PurchaseOrder.where(supplier_id: @affiliate.id).count]
+  end
+  tabs << ["edi", "EDI Tasks", EdiTask.where(affiliate_id: @affiliate.id).count] if mods.include?(:edi) && defined?(EdiTask)
+  if mods.include? :billing
+    tabs << ["payments", "Payments", Payment.where(affiliate_id: @affiliate.id).count]
+    tabs << ["invoices", "Invoices", Invoice.where(affiliate_id: @affiliate.id).count]
+    tabs << ["billing_arrangements", "Arrangements",
+             BillingArrangement.where("affiliate_id = ? OR seller_id = ?", @affiliate.id, @affiliate.id).count]
+  end
+%>
 
-<ul class="nav nav-tabs mb-3" role="tablist">
-  <li class="nav-item">
-    <a class="nav-link <%= "active" if params[:q].blank? %>" href="<%= admin_system_affiliate_path(@affiliate) %>" role="tab">Summary</a>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link <%= "active" if params[:q] == "users" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "users") %>" role="tab"><%= tab_count('Users', @affiliate.users.count) %></a>
-  </li>
-  <% if mods.include? :marketing %>
-    <% campaign_count = AffiliateCampaign.where(affiliate_id: @affiliate.id).count %>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "campaigns" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "campaigns") %>" role="tab"><%= tab_count('Marketing Campaigns', campaign_count) %></a>
-    </li>
-  <% end %>
-  <% if mods.include? :store %>
-    <%
-      ap_count = AffiliateProduct.where(affiliate_id: @affiliate.id).count
-      order_count = Order.where(affiliate_id: @affiliate.id).count
-      po_count = PurchaseOrder.where(supplier_id: @affiliate.id).count
-    %>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "products" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "products") %>" role="tab"><%= tab_count('Products', ap_count) %></a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "orders" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "orders") %>" role="tab"><%= tab_count('Orders', order_count) %></a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "po" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "po") %>" role="tab"><%= tab_count("PO's", po_count) %></a>
-    </li>
-  <% end %>
-  <% if mods.include? :edi %>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "edi" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "edi") %>" role="tab">EDI Tasks</a></li>
-  <% end %>
-  <% if mods.include? :billing %>
-    <%
-      inv_count = Invoice.where(affiliate_id: @affiliate.id).count
-      pmt_count = Payment.where(affiliate_id: @affiliate.id).count
-      ba_count = BillingArrangement.where("affiliate_id = ? OR seller_id = ?", @affiliate.id, @affiliate.id).count
-    %>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "payments" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "payments") %>" role="tab"><%= tab_count('Payments', pmt_count) %></a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "invoices" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "invoices") %>" role="tab"><%= tab_count('Invoices', inv_count) %></a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link <%= "active" if params[:q] == "billing_arrangements" %>" href="<%= admin_system_affiliate_path(@affiliate, q: "billing_arrangements") %>" role="tab"><%= tab_count('Billing Arrangements', ba_count) %></a>
-    </li>
-  <% end %>
-</ul>
+<%= render "admin/shared/record_tabs", tabs: tabs, current: params[:q].presence,
+           url: ->(key) { admin_system_affiliate_path(@affiliate, q: key) } %>
 
 
 <% if params[:q].blank? %>
