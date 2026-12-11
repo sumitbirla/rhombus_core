@@ -98,33 +98,31 @@
   shown, empty = tabs.partition { |key, _, count| count > 0 || key == q }
 %>
 
-<div class="d-flex align-items-end mb-3 border-bottom">
-  <ul class="nav nav-tabs border-bottom-0" role="tablist">
-    <% shown.each do |key, label, count| %>
-      <li class="nav-item">
-        <a class="nav-link <%= "active" if q == key %>" href="<%= admin_system_user_path(@user, q: key) %>"
-           <%= 'aria-current="page"'.html_safe if q == key %>><%= tab_count label, count %></a>
-      </li>
-    <% end %>
-    <% if empty.any? %>
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle text-body-secondary" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">More</a>
-        <ul class="dropdown-menu">
-          <li><h6 class="dropdown-header">Nothing recorded yet</h6></li>
-          <% empty.each do |key, label, _| %>
-            <li><%= link_to label, admin_system_user_path(@user, q: key), class: "dropdown-item" %></li>
-          <% end %>
-        </ul>
-      </li>
-    <% end %>
-  </ul>
-</div>
+<ul class="nav nav-tabs" role="tablist">
+  <% shown.each do |key, label, count| %>
+    <li class="nav-item">
+      <a class="nav-link <%= "active" if q == key %>" href="<%= admin_system_user_path(@user, q: key) %>"
+         <%= 'aria-current="page"'.html_safe if q == key %>><%= tab_count label, count %></a>
+    </li>
+  <% end %>
+  <% if empty.any? %>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle text-body-secondary" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">More</a>
+      <ul class="dropdown-menu">
+        <li><h6 class="dropdown-header">Nothing recorded yet</h6></li>
+        <% empty.each do |key, label, _| %>
+          <li><%= link_to label, admin_system_user_path(@user, q: key), class: "dropdown-item" %></li>
+        <% end %>
+      </ul>
+    </li>
+  <% end %>
+</ul>
 
 
 <% if q == "orders"
      orders = Order.where(user_id: @user.id).where.not(status: "in cart").includes(:affiliate, :user).order(submitted: :desc).paginate(page: params[:page], per_page: 10) %>
 
-  <div class="float-end">
+  <div class="d-flex justify-content-end gap-2 mb-2">
     <%= render 'admin/store/orders/group_actions' %>
   </div>
 
@@ -181,11 +179,12 @@
 
   <% cases = Case.where(user_id: @user.id).order(created_at: :desc) %>
 
-  <div class="float-end">
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <%= link_to new_admin_ticketing_case_path(user_id: @user.id, queue_id: 1), class: "btn btn-outline-secondary btn-sm me-auto" do %>
+      <i class="fa-solid fa-plus"></i> New case
+    <% end %>
     <%= render 'admin/ticketing/cases/group_actions' %>
   </div>
-
-  <%= link_to "new case", new_admin_ticketing_case_path(user_id: params[:id], queue_id: 1), class: "btn btn-outline-secondary btn-sm" %>
 
   <form id="frmBatch" action="" method="post">
     <%= token_tag %>
