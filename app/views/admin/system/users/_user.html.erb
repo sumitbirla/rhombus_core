@@ -3,7 +3,13 @@
   <td><%= user.email %></td>
   <td><%= user.role.name %></td>
   <td><%= systime_short user.created_at %></td>
-  <td><%= user.status %></td>
+  <td>
+    <% status = user.status.to_s == "deactived" ? "deactivated" : user.status.to_s
+       color = { "active" => "success", "pending" => "warning", "suspended" => "danger", "deactivated" => "secondary" }[status] %>
+    <% if status.present? %>
+      <span class="badge rounded-pill bg-<%= color || "secondary" %>-subtle text-<%= color || "secondary" %>-emphasis"><%= status.capitalize %></span>
+    <% end %>
+  </td>
   <td class="actions">
     <%= row_icon_link :edit, edit_admin_system_user_path(user) %>
     <%= row_icon_link :delete, admin_system_user_path(user), method: :delete,
