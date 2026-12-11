@@ -32,7 +32,7 @@
       <li><%= link_to "Settings", admin_system_settings_path %></li>
     <% end %>
     <% if current_user.has_permission?('User', 'index') %>
-      <li><%= link_to "Users", admin_system_users_path %></li>
+      <li><%= link_to "Users", admin_system_users_path(status: "active") %></li>
     <% end %>
   </ul>
 </li>
