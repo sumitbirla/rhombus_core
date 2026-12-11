@@ -1,7 +1,16 @@
+<%
+  site_name = Cache.setting(Rails.configuration.domain_id, :system, "Website Name")
+  modules = Rails.configuration.modules
+  # Module menus, in sidebar order: [module, permission, partial in admin/shared].
+  menus = [[:astrology, "Astrology", "astrology_menu"], [:billing, "Billing", "billing_menu"],
+           [:callcenter, "Call Center", "callcenter_menu"], [:cms, "Web Content", "cms_menu"],
+           [:store, "Store", "store_menu"], [:marketing, "Marketing", "marketing_menu"],
+           [:pbx, "PBX", "pbx_menu"], [:ticketing, "Ticketing", "ticketing_menu"], [:edi, "EDI", "edi_menu"]]
+%>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
-  <title><%= Cache.setting(Rails.configuration.domain_id, :system, 'Website Name') %>: <%= yield :title %></title>
+  <title><%= site_name %>: <%= yield :title %></title>
   <%= render 'admin/shared/head' %>
   <%= yield :head %>
 </head>
@@ -14,7 +23,7 @@
     </button>
 
     <a class="navbar-brand admin-brand" href="/admin">
-      <%= Cache.setting(Rails.configuration.domain_id, :system, "Website Name") %>
+      <%= site_name %>
       <% unless Rails.env.production? %>
         <span class="badge text-bg-warning admin-env d-none d-sm-inline-block"><%= Rails.env %></span>
       <% end %>
@@ -70,22 +79,16 @@
     <ul class="nav" id="side-menu">
       <li><a href="<%= current_user.role.landing_page.presence || admin_root_path %>" data-exact><i class="fa-solid fa-gauge fa-fw"></i> Dashboard</a></li>
 
-      <%= render "admin/shared/astrology_menu" if (Rails.configuration.modules.include?(:astrology) && current_user.has_any_permission?('Astrology')) %>
-      <%= render "admin/shared/billing_menu" if (Rails.configuration.modules.include?(:billing) && current_user.has_any_permission?('Billing')) %>
-      <%= render "admin/shared/callcenter_menu" if (Rails.configuration.modules.include?(:callcenter) && current_user.has_any_permission?('Call Center')) %>
-      <%= render "admin/shared/cms_menu" if (Rails.configuration.modules.include?(:cms) && current_user.has_any_permission?('Web Content')) %>
-      <%= render "admin/shared/store_menu" if (Rails.configuration.modules.include?(:store) && current_user.has_any_permission?('Store')) %>
-      <%= render "admin/shared/marketing_menu" if (Rails.configuration.modules.include?(:marketing) && current_user.has_any_permission?('Marketing')) %>
-      <%= render "admin/shared/pbx_menu" if (Rails.configuration.modules.include?(:pbx) && current_user.has_any_permission?('PBX')) %>
-      <%= render "admin/shared/ticketing_menu" if (Rails.configuration.modules.include?(:ticketing) && current_user.has_any_permission?('Ticketing')) %>
-      <%= render "admin/shared/edi_menu" if (Rails.configuration.modules.include?(:edi) && current_user.has_any_permission?('EDI')) %>
+      <% menus.each do |mod, permission, partial| %>
+        <%= render "admin/shared/#{partial}" if modules.include?(mod) && current_user.has_any_permission?(permission) %>
+      <% end %>
       <%= render "admin/shared/system_menu" if current_user.has_any_permission?('System') %>
       <%= yield :after_menus %>
     </ul>
   </nav>
   <div class="admin-backdrop" data-action="click->sidebar#close"></div>
 
-  <main class="admin-main" id="page-wrapper">
+  <main class="admin-main">
     <% if content_for?(:breadcrumbs) %>
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb">

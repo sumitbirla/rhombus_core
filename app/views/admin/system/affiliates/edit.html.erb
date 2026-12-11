@@ -115,11 +115,6 @@
 <% end %>
 
 
-<% content_for :menu do
-  render "admin/shared/system_menu"
-end %>
-
-
 <% content_for :breadcrumbs do %>
   <li><a href="#">System</a></li>
   <li><%= link_to "Affiliates", admin_system_affiliates_path %></li>
