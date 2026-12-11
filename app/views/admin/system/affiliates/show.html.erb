@@ -230,20 +230,25 @@
       <%= will_paginate orders %>
       <form id="frmBatch" action="" method="post">
         <%= token_tag %>
+        <input type="hidden" name="printer_id" value=""/>
         <table class="table table-striped table-sm">
+          <thead>
           <tr>
-            <th><input type="checkbox" id="chkAll"/></th>
+            <th><input type="checkbox" id="chkAll" class="d-none d-md-inline-block"/></th>
             <th>Order #</th>
             <th>PO / Channel</th>
-            <th>Date</th>
+            <th>Submitted</th>
             <th>Customer</th>
             <th>Location</th>
-            <th>Amount</th>
             <th>Ship by</th>
-            <th></th>
-            <th>Status</th>
+            <th class="text-end">Total</th>
+            <th class="d-none d-md-table-cell text-center" title="Shipments">Ship.</th>
+            <th class="text-end">Status</th>
           </tr>
+          </thead>
+          <tbody>
           <%= render partial: 'admin/store/orders/order', collection: orders %>
+          </tbody>
         </table>
       </form>
 
