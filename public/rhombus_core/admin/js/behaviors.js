@@ -4,11 +4,10 @@ import * as dates from "admin/enhance/dates"
 import * as select from "admin/enhance/select"
 import * as responsiveTables from "admin/enhance/responsive_tables"
 import * as lightbox from "admin/enhance/lightbox"
-import * as ckfinder from "admin/enhance/ckfinder"
 import * as sortableTables from "admin/enhance/sortable_tables"
 import * as sparklines from "admin/enhance/sparklines"
 
-const enhancers = [dates, select, responsiveTables, lightbox, ckfinder, sortableTables, sparklines]
+const enhancers = [dates, select, responsiveTables, lightbox, sortableTables, sparklines]
 
 // Applies every enhancer to `root`; call again for HTML added to the page later.
 export function enhance(root = document) {

@@ -14,7 +14,7 @@ module RhombusCore
   module AdminAssets
     # Bump whenever a file under public/*/admin changes, so browsers and the CDN
     # fetch the new copy.
-    VERSION = "2026.12.10.2"
+    VERSION = "2026.12.13.1"
 
     BASE_PATH = "/rhombus/admin".freeze
 
@@ -67,7 +67,6 @@ module RhombusCore
     pin "admin/enhance/select", "js/enhance/select.js"
     pin "admin/enhance/responsive_tables", "js/enhance/responsive_tables.js"
     pin "admin/enhance/lightbox", "js/enhance/lightbox.js"
-    pin "admin/enhance/ckfinder", "js/enhance/ckfinder.js"
     pin "admin/enhance/sortable_tables", "js/enhance/sortable_tables.js"
     pin "admin/enhance/sparklines", "js/enhance/sparklines.js"
     pin "trix", TRIX

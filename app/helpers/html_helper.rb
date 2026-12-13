@@ -108,7 +108,8 @@ module HtmlHelper
     str.html_safe
   end
 
-  # A text field plus "Browse Server" (CKFinder) for picking a file path.
+  # A text field for a file path on the static files server, with a preview of
+  # the image. Name kept from CKFinder, which used to add a "Browse server" button.
   def ckfinder_input(obj, attr_name, options = {})
     obj_name = obj.class.name.underscore
     element_id = "#{obj_name}_#{attr_name}"
@@ -120,11 +121,8 @@ module HtmlHelper
     end
 
     field = preview.html_safe +
-      tag.div(class: "input-group") do
-        text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control") +
-          button_tag("Browse server", type: "button", class: "btn btn-outline-secondary",
-                     data: { file_popup: element_id })
-      end
+      text_field_tag("#{obj_name}[#{attr_name}]", value, id: element_id, class: "form-control",
+                     placeholder: "/images/…")
     label = options[:label] || attr_name.to_s.humanize
 
     # layout: :vertical puts the label above the field, as in admin_layout: :vertical forms.
